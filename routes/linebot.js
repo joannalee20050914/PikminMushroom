@@ -1,5 +1,6 @@
 const express = require('express');
 const line = require('@line/bot-sdk');
+const { ensureUser } = require('../models/userModel');
 
 const router = express.Router();
 
@@ -28,16 +29,39 @@ async function handleEvent(event) {
     return Promise.resolve(null);
   }
 
-  // Echo bot: reply with the same text
-  return client.replyMessage({
-    replyToken: event.replyToken,
-    messages: [
-      {
-        type: 'text',
-        text: event.message.text,
-      },
-    ],
-  });
+  const userId = event.source.userId;
+
+  try {
+    const { isNew, user } = await ensureUser(userId);
+
+    let replyText;
+    if (isNew) {
+      replyText = '歡迎加入蘑菇皮友會！您的資料已建立。';
+    } else {
+      replyText = `您目前剩餘蘑菇次數：${user.mushroom_tickets} 次`;
+    }
+
+    return client.replyMessage({
+      replyToken: event.replyToken,
+      messages: [
+        {
+          type: 'text',
+          text: replyText,
+        },
+      ],
+    });
+  } catch (error) {
+    console.error('Error handling event:', error);
+    return client.replyMessage({
+      replyToken: event.replyToken,
+      messages: [
+        {
+          type: 'text',
+          text: '系統發生錯誤，請稍後再試。',
+        },
+      ],
+    });
+  }
 }
 
 module.exports = router;
