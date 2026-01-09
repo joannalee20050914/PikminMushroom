@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個人資料設定</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #FFFDF5;
+      min-height: 100vh;
+      padding: 20px;
+      color: #5D4037;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 30px 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 25px;
+      color: #5D4037;
+    }
+
+    .avatar-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .avatar-container {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #E8F5E9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+      border: 4px solid #8BC34A;
+    }
+
+    .avatar-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-placeholder {
+      font-size: 48px;
+    }
+
+    .display-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #5D4037;
+      margin-bottom: 5px;
+    }
+
+    .user-id {
+      font-size: 12px;
+      color: #A1887F;
+    }
+
+    .upload-section {
+      margin-top: 20px;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: block;
+      margin-bottom: 15px;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .file-input-btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: #E8F5E9;
+      border: 2px dashed #8BC34A;
+      border-radius: 15px;
+      text-align: center;
+      color: #689F38;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .file-input-wrapper:hover .file-input-btn {
+      background: #DCEDC8;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: #8BC34A;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #7CB342;
+    }
+
+    .btn-primary:disabled {
+      background: #C5E1A5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .status.info {
+      background: #E3F2FD;
+      color: #1976D2;
+    }
+
+    .status.success {
+      background: #E8F5E9;
+      color: #388E3C;
+    }
+
+    .status.error {
+      background: #FFEBEE;
+      color: #D32F2F;
+    }
+
+    .status.loading {
+      background: #FFF3E0;
+      color: #F57C00;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .preview-section {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .preview-section img {
+      max-width: 150px;
+      max-height: 150px;
+      border-radius: 15px;
+      border: 3px solid #8BC34A;
+    }
+
+    .selected-file {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #689F38;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>個人資料設定</h1>
+
+      <div class="avatar-section">
+        <div class="avatar-container">
+          <span class="avatar-placeholder" id="avatarPlaceholder">🌱</span>
+          <img id="currentAvatar" class="hidden" alt="頭像">
+        </div>
+        <div class="display-name" id="displayName">載入中...</div>
+        <div class="user-id" id="userId"></div>
+      </div>
+
+      <div class="upload-section">
+        <div class="file-input-wrapper">
+          <div class="file-input-btn" id="fileInputBtn">
+            點擊選擇新頭像
+          </div>
+          <input type="file" id="fileInput" accept="image/*">
+        </div>
+        <div class="selected-file hidden" id="selectedFile"></div>
+
+        <div class="preview-section hidden" id="previewSection">
+          <p style="margin-bottom: 10px; color: #8BC34A;">新頭像預覽：</p>
+          <img id="previewImage" alt="預覽">
+        </div>
+
+        <button class="btn btn-primary hidden" id="uploadBtn">
+          確認更新頭像
+        </button>
+      </div>
+
+      <div class="status info" id="status">正在初始化...</div>
+    </div>
+  </div>
+
+  <script>
+    const LIFF_ID = '2008860728-JUuJ0O3M';
+    let currentUserId = null;
+    let currentDisplayName = null;
+    let selectedFile = null;
+
+    // DOM Elements
+    const statusEl = document.getElementById('status');
+    const displayNameEl = document.getElementById('displayName');
+    const userIdEl = document.getElementById('userId');
+    const currentAvatarEl = document.getElementById('currentAvatar');
+    const avatarPlaceholderEl = document.getElementById('avatarPlaceholder');
+    const fileInput = document.getElementById('fileInput');
+    const fileInputBtn = document.getElementById('fileInputBtn');
+    const selectedFileEl = document.getElementById('selectedFile');
+    const previewSection = document.getElementById('previewSection');
+    const previewImage = document.getElementById('previewImage');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    // Update status display
+    function setStatus(message, type = 'info') {
+      statusEl.textContent = message;
+      statusEl.className = 'status ' + type;
+    }
+
+    // Show current avatar
+    function showAvatar(url) {
+      if (url) {
+        currentAvatarEl.src = url;
+        currentAvatarEl.classList.remove('hidden');
+        avatarPlaceholderEl.classList.add('hidden');
+      }
+    }
+
+    // Initialize LIFF
+    async function initLiff() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        console.log('LIFF initialized');
+
+        if (!liff.isLoggedIn()) {
+          setStatus('請先登入 LINE', 'info');
+          liff.login();
+          return;
+        }
+
+        // Get user profile
+        const profile = await liff.getProfile();
+        currentUserId = profile.userId;
+        currentDisplayName = profile.displayName;
+
+        displayNameEl.textContent = profile.displayName;
+        userIdEl.textContent = 'ID: ' + profile.userId.substring(0, 10) + '...';
+
+        // Load existing avatar from database
+        await loadUserProfile();
+
+      } catch (error) {
+        console.error('LIFF init error:', error);
+        setStatus('初始化失敗: ' + error.message, 'error');
+      }
+    }
+
+    // Load user profile from database
+    async function loadUserProfile() {
+      try {
+        const response = await fetch('/api/user/profile/' + currentUserId);
+        const result = await response.json();
+
+        if (result.status === 'success' && result.user) {
+          if (result.user.avatarUrl) {
+            showAvatar(result.user.avatarUrl);
+            setStatus('已載入個人資料', 'success');
+          } else {
+            setStatus('尚未設定頭像，請上傳一張圖片', 'info');
+          }
+        } else {
+          setStatus('歡迎！請上傳頭像', 'info');
+        }
+      } catch (error) {
+        console.error('Load profile error:', error);
+        setStatus('請選擇頭像圖片', 'info');
+      }
+    }
+
+    // File input change handler
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      selectedFile = file;
+      fileInputBtn.textContent = '已選擇: ' + file.name;
+      selectedFileEl.textContent = '檔案大小: ' + (file.size / 1024).toFixed(1) + ' KB';
+      selectedFileEl.classList.remove('hidden');
+
+      // Show preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        previewSection.classList.remove('hidden');
+        uploadBtn.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+
+      setStatus('已選擇圖片，點擊下方按鈕確認更新', 'info');
+    });
+
+    // Upload button click handler
+    uploadBtn.addEventListener('click', async () => {
+      if (!selectedFile || !currentUserId) {
+        setStatus('請先選擇圖片', 'error');
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      setStatus('上傳中...', 'loading');
+
+      try {
+        // Step 1: Upload image
+        const formData = new FormData();
+        formData.append('image', selectedFile);
+
+        const uploadResponse = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const uploadResult = await uploadResponse.json();
+        console.log('Upload result:', uploadResult);
+
+        if (uploadResult.status !== 'success') {
+          throw new Error(uploadResult.message || '上傳失敗');
+        }
+
+        const avatarUrl = uploadResult.url;
+        setStatus('圖片上傳成功，正在更新資料...', 'loading');
+
+        // Step 2: Update profile in database
+        const profileResponse = await fetch('/api/user/profile', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            userId: currentUserId,
+            avatarUrl: avatarUrl,
+            displayName: currentDisplayName,
+          }),
+        });
+
+        const profileResult = await profileResponse.json();
+        console.log('Profile update result:', profileResult);
+
+        if (profileResult.status !== 'success') {
+          throw new Error(profileResult.message || '更新失敗');
+        }
+
+        // Success!
+        showAvatar(avatarUrl);
+        setStatus('個人資料更新成功！', 'success');
+
+        // Close LIFF window after 1.5 seconds
+        setTimeout(() => {
+          if (liff.isInClient()) {
+            liff.closeWindow();
+          }
+        }, 1500);
+
+      } catch (error) {
+        console.error('Upload error:', error);
+        setStatus('更新失敗: ' + error.message, 'error');
+        uploadBtn.disabled = false;
+      }
+    });
+
+    // Start
+    initLiff();
+  </script>
+</body>
+</html>

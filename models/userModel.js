@@ -39,7 +39,22 @@ async function getUser(userId) {
   return userDoc.exists ? userDoc.data() : null;
 }
 
+/**
+ * 更新使用者資料
+ * @param {string} userId - LINE User ID
+ * @param {object} data - 要更新的資料 (avatarUrl, displayName 等)
+ * @returns {Promise<void>}
+ */
+async function updateUser(userId, data) {
+  const userRef = usersCollection.doc(userId);
+  await userRef.update({
+    ...data,
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+}
+
 module.exports = {
   ensureUser,
   getUser,
+  updateUser,
 };
