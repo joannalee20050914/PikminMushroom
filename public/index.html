@@ -6,532 +6,202 @@
   <title>蘑菇皮友會</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
+    /* ... (CSS 保持不變，直接使用您提供的版本) ... */
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #FFFDF5;
-      min-height: 100vh;
-      padding-bottom: 70px;
-      color: #5D4037;
-    }
-
-    /* Header */
-    .app-header {
-      background: linear-gradient(135deg, #8BC34A 0%, #689F38 100%);
-      color: white;
-      padding: 15px 20px;
-      text-align: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FFFDF5; min-height: 100vh; padding-bottom: 70px; color: #5D4037; }
+    .app-header { background: linear-gradient(135deg, #8BC34A 0%, #689F38 100%); color: white; padding: 15px 20px; text-align: center; position: sticky; top: 0; z-index: 100; }
     .app-header h1 { font-size: 18px; font-weight: 600; }
-
-    /* Tab Content */
     .tab-content { display: none; padding: 15px; }
     .tab-content.active { display: block; }
-
-    /* Cards */
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 15px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-    }
-    .card-title {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 15px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Avatar (保留原始詳細設定) */
-    .avatar-row {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-    .avatar-box {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: #E8F5E9;
-      border: 3px solid #8BC34A;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+    .card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .card-title { font-size: 16px; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+    .avatar-row { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+    .avatar-box { width: 70px; height: 70px; border-radius: 50%; background: #E8F5E9; border: 3px solid #8BC34A; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: pointer; transition: all 0.2s; }
     .avatar-box:hover { border-color: #689F38; }
-    .avatar-box .camera-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
+    .avatar-box .camera-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; opacity: 0; transition: opacity 0.2s; }
     .avatar-box:hover .camera-overlay { opacity: 1; }
     .avatar-box img { width: 100%; height: 100%; object-fit: cover; }
     .avatar-box .placeholder { font-size: 32px; }
     .avatar-info .name { font-size: 16px; font-weight: 600; }
     .avatar-info .sub { font-size: 11px; color: #A1887F; }
     #fileInput { display: none; }
-
-    /* Form */
     .form-group { margin-bottom: 15px; }
     .form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #5D4037; }
-    .form-input, .form-select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 2px solid #E0E0E0;
-      border-radius: 10px;
-      font-size: 15px;
-      background: #FAFAFA;
-      transition: all 0.2s;
-      color: #5D4037;
-    }
+    .form-input, .form-select { width: 100%; padding: 12px 14px; border: 2px solid #E0E0E0; border-radius: 10px; font-size: 15px; background: #FAFAFA; transition: all 0.2s; color: #5D4037; }
     .form-input:focus, .form-select:focus { outline: none; border-color: #8BC34A; background: #fff; }
     .form-row { display: flex; gap: 10px; }
     .form-row .form-group { flex: 1; }
-
-    /* View Mode (保留原始邏輯) */
-    .view-mode .form-input, .view-mode .form-select {
-      border-color: transparent;
-      background: transparent;
-      padding-left: 0;
-      padding-right: 0;
-    }
-    .view-mode .form-input:disabled, .view-mode .form-select:disabled {
-      color: #5D4037;
-      -webkit-text-fill-color: #5D4037;
-      opacity: 1;
-    }
-    .view-mode .style-card, .view-mode .role-card, .view-mode .ticket-toggle {
-      pointer-events: none;
-      opacity: 0.9;
-    }
-    .view-mode .style-card:not(.selected),
-    .view-mode .role-card:not(.selected) {
-      opacity: 0.4;
-    }
-
-    /* Toggle Cards (Role, PlayStyle) */
+    .view-mode .form-input, .view-mode .form-select { border-color: transparent; background: transparent; padding-left: 0; padding-right: 0; }
+    .view-mode .form-input:disabled, .view-mode .form-select:disabled { color: #5D4037; -webkit-text-fill-color: #5D4037; opacity: 1; }
+    .view-mode .style-card, .view-mode .role-card, .view-mode .ticket-toggle { pointer-events: none; opacity: 0.9; }
+    .view-mode .style-card:not(.selected), .view-mode .role-card:not(.selected) { opacity: 0.4; }
     .toggle-row { display: flex; gap: 10px; margin-bottom: 15px; }
-    .role-card, .style-card {
-      flex: 1;
-      padding: 12px 8px;
-      border: 2px solid #E0E0E0;
-      border-radius: 12px;
-      text-align: center;
-      cursor: pointer;
-      background: #FAFAFA;
-      transition: all 0.2s;
-    }
+    .role-card, .style-card { flex: 1; padding: 12px 8px; border: 2px solid #E0E0E0; border-radius: 12px; text-align: center; cursor: pointer; background: #FAFAFA; transition: all 0.2s; }
     .role-card:hover, .style-card:hover { border-color: #C5E1A5; }
     .role-card.selected, .style-card.selected { border-color: #8BC34A; background: #E8F5E9; }
     .role-card .emoji, .style-card .emoji { font-size: 24px; }
     .role-card .label, .style-card .label { font-size: 11px; font-weight: 600; margin-top: 4px; }
     .role-card .desc { font-size: 9px; color: #8D6E63; margin-top: 2px; }
-
-    /* Ticket Config */
     .ticket-config { margin-bottom: 15px; }
-    .ticket-toggle {
-      display: flex;
-      background: #F5F5F5;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-    .ticket-option {
-      flex: 1;
-      padding: 10px;
-      text-align: center;
-      cursor: pointer;
-      font-size: 13px;
-      transition: all 0.2s;
-    }
+    .ticket-toggle { display: flex; background: #F5F5F5; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .ticket-option { flex: 1; padding: 10px; text-align: center; cursor: pointer; font-size: 13px; transition: all 0.2s; }
     .ticket-option.active { background: #8BC34A; color: #fff; }
-    .ticket-count-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .ticket-count-row input {
-      width: 80px;
-      text-align: center;
-    }
+    .ticket-count-row { display: flex; align-items: center; gap: 10px; }
+    .ticket-count-row input { width: 80px; text-align: center; }
     .ticket-count-row .unit { font-size: 13px; color: #8D6E63; }
-
-    /* Conditional Config Panels */
-    .config-panel {
-      display: none;
-      background: #FAFAFA;
-      border-radius: 12px;
-      padding: 15px;
-      margin-top: 10px;
-      border: 1px solid #E0E0E0;
-    }
+    .config-panel { display: none; background: #FAFAFA; border-radius: 12px; padding: 15px; margin-top: 10px; border: 1px solid #E0E0E0; }
     .config-panel.show { display: block; }
-    .config-panel .panel-title {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 10px;
-      color: #689F38;
-    }
-
-    /* Tag Checkboxes */
+    .config-panel .panel-title { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: #689F38; }
     .tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tag-checkbox {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 12px;
-      background: #fff;
-      border: 1px solid #E0E0E0;
-      border-radius: 20px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+    .tag-checkbox { display: flex; align-items: center; gap: 4px; padding: 6px 12px; background: #fff; border: 1px solid #E0E0E0; border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
     .tag-checkbox input { display: none; }
     .tag-checkbox.checked { background: #E8F5E9; border-color: #8BC34A; }
-
-    /* Buttons */
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 25px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+    .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 25px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
     .btn-primary { background: #8BC34A; color: #fff; }
     .btn-primary:hover { background: #7CB342; }
     .btn-primary:disabled { background: #C5E1A5; }
     .btn-secondary { background: #F5F5F5; color: #5D4037; border: 2px solid #E0E0E0; }
     .btn-secondary:hover { background: #EEEEEE; }
-
-    /* Status */
-    .status {
-      padding: 10px 14px;
-      border-radius: 10px;
-      text-align: center;
-      font-size: 13px;
-      margin-bottom: 15px;
-    }
+    .status { padding: 10px 14px; border-radius: 10px; text-align: center; font-size: 13px; margin-bottom: 15px; }
     .status.info { background: #E3F2FD; color: #1976D2; }
     .status.success { background: #E8F5E9; color: #388E3C; }
     .status.error { background: #FFEBEE; color: #D32F2F; }
     .status.loading { background: #FFF3E0; color: #F57C00; }
-
-    /* === NEW & UPDATED CSS === */
-
-    /* 搜尋區塊新樣式 */
-    .search-inputs {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-    .name-input-group {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #ccc;
-      animation: fadeIn 0.3s;
-    }
+    
+    /* New CSS from Phase 2 */
+    .search-inputs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+    .name-input-group { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #ccc; animation: fadeIn 0.3s; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    .search-result {
-      display: none;
-      padding: 15px;
-      border-radius: 12px;
-      margin-top: 15px;
-      background: #E8F5E9; 
-      border: 2px solid #C5E1A5;
-    }
+    .search-result { display: none; padding: 15px; border-radius: 12px; margin-top: 15px; background: #E8F5E9; border: 2px solid #C5E1A5; }
     .search-result.show { display: block; }
-    .search-result .result-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .search-result .result-avatar {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: #C5E1A5;
-      overflow: hidden;
-      border: 2px solid #8BC34A;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .search-result .result-card { display: flex; align-items: center; gap: 12px; }
+    .search-result .result-avatar { width: 50px; height: 50px; border-radius: 50%; background: #C5E1A5; overflow: hidden; border: 2px solid #8BC34A; display: flex; align-items: center; justify-content: center; }
     .search-result .result-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .search-result .result-info { flex: 1; }
     .search-result .result-name { font-weight: 600; }
     .search-result .result-sub { font-size: 11px; color: #8D6E63; }
     .search-result .result-tags { font-size: 10px; color: #689F38; margin-top: 4px; }
-    .search-result .add-btn {
-      padding: 8px 14px;
-      background: #8BC34A;
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    /* Filter & View Toggle */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .search-result .add-btn { padding: 8px 14px; background: #8BC34A; color: #fff; border: none; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
     .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      background: #F5F5F5;
-      border: 1px solid #E0E0E0;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+    .chip { padding: 6px 12px; border-radius: 20px; font-size: 12px; background: #F5F5F5; border: 1px solid #E0E0E0; cursor: pointer; transition: all 0.2s; }
     .chip.active { background: #8BC34A; color: #fff; border-color: #8BC34A; }
-    .view-toggle {
-      display: flex;
-      background: #F5F5F5;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .view-btn {
-      padding: 8px 12px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      font-size: 14px;
-    }
+    .view-toggle { display: flex; background: #F5F5F5; border-radius: 8px; overflow: hidden; }
+    .view-btn { padding: 8px 12px; border: none; background: transparent; cursor: pointer; font-size: 14px; }
     .view-btn.active { background: #8BC34A; color: #fff; }
-
-    /* Friends Container - Grid Mode (大幅更新) */
-    .friends-container.grid-mode {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .friends-container.grid-mode .friend-card {
-      /* 卡片背景漸層改為「下到上」綠色 */
-      background: linear-gradient(0deg, #E8F5E9 0%, #FFFFFF 40%);
-      border: 1px solid #E0E0E0;
-      border-radius: 16px;
-      padding: 15px;
-      position: relative;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-      display: flex;
-      flex-direction: column;
-    }
-    /* Grid Mode: 好友頭像改為長方形 (類似卡片封面) */
-    .friends-container.grid-mode .friend-avatar {
-      width: 100%;
-      height: 120px; /* 拉高 */
-      border-radius: 12px; /* 小圓角，不是圓形 */
-      margin: 0 0 10px 0;
-      border: none;
-      background: #f0f0f0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .friends-container.grid-mode .friend-avatar img { 
-      width: 100%; 
-      height: 100%; 
-      object-fit: cover; 
-    }
-    .friends-container.grid-mode .friend-avatar span {
-      font-size: 40px;
-    }
-    .friends-container.grid-mode .friend-name {
-      font-size: 14px;
-      font-weight: 600;
-      text-align: center;
-      margin-bottom: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .friends-container.grid-mode .friend-badges {
-      display: flex;
-      justify-content: center;
-      gap: 4px;
-      margin-bottom: 8px;
-    }
-    .friends-container.grid-mode .badge {
-      padding: 2px 8px;
-      border-radius: 10px;
-      font-size: 10px;
-      font-weight: 600;
-    }
+    
+    .friends-container.grid-mode { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .friends-container.grid-mode .friend-card { background: linear-gradient(0deg, #E8F5E9 0%, #FFFFFF 40%); border: 1px solid #E0E0E0; border-radius: 16px; padding: 15px; position: relative; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column; }
+    .friends-container.grid-mode .friend-avatar { width: 100%; height: 120px; border-radius: 12px; margin: 0 0 10px 0; border: none; background: #f0f0f0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .friends-container.grid-mode .friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .friends-container.grid-mode .friend-avatar span { font-size: 40px; }
+    .friends-container.grid-mode .friend-name { font-size: 14px; font-weight: 600; text-align: center; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .friends-container.grid-mode .friend-badges { display: flex; justify-content: center; gap: 4px; margin-bottom: 8px; }
+    .friends-container.grid-mode .badge { padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
     .badge.role-host { background: #DCEDC8; color: #33691E; }
     .badge.role-guest { background: #E3F2FD; color: #1565C0; }
     .badge.style-casual { background: #E8F5E9; color: #2E7D32; }
     .badge.style-score { background: #FFF3E0; color: #E65100; }
     .badge.style-postcard { background: #FCE4EC; color: #AD1457; }
-    
-    .friends-container.grid-mode .friend-detail {
-      font-size: 11px;
-      color: #8D6E63;
-      text-align: center;
-    }
-    .friends-container.grid-mode .ticket-badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      padding: 4px 8px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: bold;
-      color: #fff;
-      z-index: 5;
-    }
+    .friends-container.grid-mode .friend-detail { font-size: 11px; color: #8D6E63; text-align: center; }
+    .friends-container.grid-mode .ticket-badge { position: absolute; top: 10px; right: 10px; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; z-index: 5; }
     .ticket-badge.green { background: #4CAF50; }
     .ticket-badge.yellow { background: #FFC107; color: #5D4037; }
     .ticket-badge.gray { background: #9E9E9E; }
-
-    /* 幽靈好友的特殊樣式 (半透明、虛線框) */
-    .friend-card.ghost {
-      opacity: 0.85;
-      border: 2px dashed #BDBDBD;
-      background: #FAFAFA !important; /* 覆蓋漸層 */
-    }
-    .friend-card.ghost .friend-avatar {
-      filter: grayscale(100%); /* 黑白頭像 */
-    }
-    .ghost-tag {
-      font-size: 10px;
-      color: #fff;
-      background: #9E9E9E;
-      padding: 4px 8px;
-      border-radius: 10px;
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 10;
-    }
-    .friend-card.ghost .delete-btn {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      color: #D32F2F;
-      background: none;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    /* Friends Container - List Mode (保持原有細節) */
-    .friends-container.list-mode {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .friends-container.list-mode .friend-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #fff;
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-    .friends-container.list-mode .friend-avatar {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: #E8F5E9;
-      border: 2px solid #8BC34A;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    
+    /* Ghost Styles */
+    .friend-card.ghost { opacity: 0.85; border: 2px dashed #BDBDBD; background: #FAFAFA !important; }
+    .friend-card.ghost .friend-avatar { filter: grayscale(100%); }
+    .ghost-tag { font-size: 10px; color: #fff; background: #9E9E9E; padding: 4px 8px; border-radius: 10px; position: absolute; top: 10px; left: 10px; z-index: 10; }
+    .friend-card.ghost .delete-btn { position: absolute; bottom: 10px; right: 10px; color: #D32F2F; background: none; border: none; font-weight: bold; cursor: pointer; }
+    
+    .friends-container.list-mode { display: flex; flex-direction: column; gap: 10px; }
+    .friends-container.list-mode .friend-card { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .friends-container.list-mode .friend-avatar { width: 50px; height: 50px; border-radius: 50%; background: #E8F5E9; border: 2px solid #8BC34A; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .friends-container.list-mode .friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .friends-container.list-mode .friend-info { flex: 1; min-width: 0; }
-    .friends-container.list-mode .friend-name {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .friends-container.list-mode .friend-sub {
-      font-size: 11px;
-      color: #8D6E63;
-    }
-    .friends-container.list-mode .friend-right {
-      text-align: right;
-      flex-shrink: 0;
-    }
-    .friends-container.list-mode .ticket-count {
-      font-size: 16px;
-      font-weight: bold;
-    }
+    .friends-container.list-mode .friend-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .friends-container.list-mode .friend-sub { font-size: 11px; color: #8D6E63; }
+    .friends-container.list-mode .friend-right { text-align: right; flex-shrink: 0; }
+    .friends-container.list-mode .ticket-count { font-size: 16px; font-weight: bold; }
     .friends-container.list-mode .ticket-count.green { color: #4CAF50; }
     .friends-container.list-mode .ticket-count.yellow { color: #FFC107; }
     .friends-container.list-mode .ticket-count.gray { color: #9E9E9E; }
-
-    /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #A1887F;
-    }
+    
+    .empty-state { text-align: center; padding: 40px 20px; color: #A1887F; }
     .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
-
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      display: flex;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
-      z-index: 100;
-    }
-    .nav-item {
-      flex: 1;
-      padding: 12px 0;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      border-top: 3px solid transparent;
-    }
+    
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 100; }
+    .nav-item { flex: 1; padding: 12px 0; text-align: center; cursor: pointer; transition: all 0.2s; border-top: 3px solid transparent; }
     .nav-item.active { color: #8BC34A; border-top-color: #8BC34A; }
     .nav-item .icon { font-size: 20px; }
     .nav-item .label { font-size: 11px; margin-top: 2px; }
-
     .hidden { display: none !important; }
+
+    /* Autocomplete Dropdown */
+    .suggest-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 2px solid #8BC34A;
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .suggest-item {
+      padding: 12px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #E0E0E0;
+      transition: background 0.2s;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover { background: #E8F5E9; }
+    .suggest-item .suggest-name { font-weight: 600; color: #5D4037; }
+    .suggest-item .suggest-ids { font-size: 11px; color: #8D6E63; margin-top: 2px; }
+
+    /* Local Search */
+    .local-search { margin-bottom: 12px; }
+    .local-search input { background: #F5F5F5; border-color: #E0E0E0; }
+    .local-search input:focus { background: #fff; }
+
+    /* Ghost Card Enhancement */
+    .ghost-global-count {
+      font-size: 10px;
+      color: #9E9E9E;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    /* Confirmation Modal */
+    .confirm-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .confirm-modal-content {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 320px;
+      width: 90%;
+      text-align: center;
+    }
+    .confirm-modal-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+    .confirm-modal-id { font-size: 14px; color: #689F38; background: #E8F5E9; padding: 8px 12px; border-radius: 8px; margin-bottom: 16px; word-break: break-all; }
+    .confirm-modal-buttons { display: flex; gap: 10px; }
+    .confirm-modal-buttons button { flex: 1; padding: 12px; border: none; border-radius: 20px; font-weight: 600; cursor: pointer; }
+    .confirm-modal-buttons .btn-cancel { background: #F5F5F5; color: #5D4037; }
+    .confirm-modal-buttons .btn-confirm { background: #8BC34A; color: #fff; }
   </style>
 </head>
 <body>
@@ -541,10 +211,8 @@
 
   <div id="tab-profile" class="tab-content active">
     <div class="status info" id="profileStatus">正在載入...</div>
-
     <div class="card view-mode" id="profileCard">
       <div class="card-title">👤 個人資訊</div>
-
       <div class="avatar-row">
         <div class="avatar-box" id="avatarBox">
           <span class="placeholder" id="avatarPlaceholder">🌱</span>
@@ -557,12 +225,10 @@
           <div class="sub" id="lineId"></div>
         </div>
       </div>
-
       <div class="form-group">
         <label class="form-label">遊戲暱稱</label>
         <input type="text" class="form-input" id="gameName" placeholder="尚未設定" disabled>
       </div>
-
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">好友代碼 (12碼)</label>
@@ -573,7 +239,6 @@
           <input type="text" class="form-input" id="accountId" placeholder="尚未設定" disabled>
         </div>
       </div>
-
       <div class="form-group">
         <label class="form-label">你的角色</label>
         <div class="toggle-row">
@@ -589,7 +254,6 @@
           </div>
         </div>
       </div>
-
       <div class="form-group ticket-config">
         <label class="form-label">蘑菇次數</label>
         <div class="ticket-toggle">
@@ -601,7 +265,6 @@
           <span class="unit">次 / 天</span>
         </div>
       </div>
-
       <div class="form-group">
         <label class="form-label">遊玩流派</label>
         <div class="toggle-row">
@@ -618,7 +281,6 @@
             <div class="label">明信片</div>
           </div>
         </div>
-
         <div class="config-panel" id="scoreConfigPanel">
           <div class="panel-title">🔥 高分流派設定</div>
           <div class="form-group" style="margin-bottom:0">
@@ -626,7 +288,6 @@
             <input type="number" class="form-input" id="minScore" placeholder="例如: 150" inputmode="numeric" disabled>
           </div>
         </div>
-
         <div class="config-panel" id="postcardConfigPanel">
           <div class="panel-title">📮 明信片流派設定</div>
           <div class="form-group">
@@ -651,29 +312,23 @@
           </div>
         </div>
       </div>
-
       <button class="btn btn-secondary" id="editBtn">✏️ 編輯資料</button>
       <button class="btn btn-primary hidden" id="saveBtn">確認更新</button>
     </div>
   </div>
 
   <div id="tab-friends" class="tab-content">
-    
+    <!-- 加入/新增登錄好友 Card -->
     <div class="card">
-      <div class="card-title">🔍 尋找/登錄好友</div>
-      
+      <div class="card-title">➕ 加入/新增登錄好友</div>
       <div class="search-inputs">
-        <input type="text" class="form-input" id="searchFriendCode" placeholder="輸入好友代碼 (12碼)" inputmode="numeric">
-        <input type="text" class="form-input" id="searchAccountId" placeholder="輸入遊戲帳號 ID (英數)">
-        
-        <div id="targetNameGroup" class="name-input-group hidden">
-          <label class="form-label" style="color:#D84315">⚠️ 查無此人，請補全資料以列入協尋紀錄：</label>
-          <input type="text" class="form-input" id="targetName" placeholder="請輸入對方的稱呼/暱稱">
+        <div style="position:relative;">
+          <input type="text" class="form-input" id="searchIdInput" placeholder="輸入暱稱、好友代碼 或 帳號ID" autocomplete="off">
+          <div id="suggestDropdown" class="suggest-dropdown hidden"></div>
         </div>
+        <input type="text" class="form-input hidden" id="targetNameInput" placeholder="對方暱稱 (必填)">
       </div>
-
-      <button class="btn btn-primary" id="searchBtn">開始搜尋</button>
-      
+      <button class="btn btn-primary" id="searchBtn">搜尋 / 加入協尋</button>
       <div class="search-result" id="searchResult">
         <div class="result-card" id="resultCard">
           <div class="result-avatar" id="resultAvatar"><span>🌱</span></div>
@@ -687,7 +342,12 @@
       </div>
     </div>
 
+    <!-- Section 1: 互為好友 (Real Friends) -->
     <div class="card">
+      <div class="card-title">👥 互為好友</div>
+      <div class="local-search">
+        <input type="text" class="form-input" id="localFriendSearch" placeholder="🔍 搜尋已加好友 (暱稱/帳號ID)">
+      </div>
       <div class="toolbar">
         <div class="filter-chips">
           <div class="chip active" data-filter="all">全部</div>
@@ -700,13 +360,22 @@
           <button class="view-btn" data-view="list">☰</button>
         </div>
       </div>
-
-      <div class="friends-container grid-mode" id="friendsContainer"></div>
-
-      <div class="empty-state hidden" id="emptyState">
+      <div class="friends-container grid-mode" id="realFriendsContainer"></div>
+      <div class="empty-state hidden" id="realEmptyState">
         <div class="icon">👥</div>
         <div>還沒有好友</div>
         <div style="font-size:12px;margin-top:4px;">使用上方搜尋加入好友吧！</div>
+      </div>
+    </div>
+
+    <!-- Section 2: 協尋/幽靈名單 (Ghost Friends) -->
+    <div class="card">
+      <div class="card-title">👻 協尋/幽靈名單</div>
+      <div class="friends-container grid-mode" id="ghostFriendsContainer"></div>
+      <div class="empty-state hidden" id="ghostEmptyState">
+        <div class="icon">👻</div>
+        <div>沒有協尋中的玩家</div>
+        <div style="font-size:12px;margin-top:4px;">搜尋時若找不到玩家，可加入協尋清單</div>
       </div>
     </div>
   </div>
@@ -740,19 +409,20 @@
     let postcardTags = [];
 
     // Friends data
-    let friendsList = [];
-    let ghostInvites = [];
+    let realFriendsList = [];
+    let ghostFriendsList = [];
     let currentFilter = 'all';
     let currentView = 'grid';
     let foundUser = null;
-    let isRecordMode = false;
+    let localSearchQuery = '';
+    let suggestDebounceTimer = null;
 
     const playStyleIcons = { casual: '🌱', score: '🔥', postcard: '📮' };
     const playStyleLabels = { casual: '佛系', score: '高分', postcard: '明信片' };
     const roleLabels = { host: '🏡 主揪', guest: '🏙️ 打手' };
     const regionLabels = { japan: '日本', taiwan: '台灣', usa: '美國', europe: '歐洲', other: '其他' };
 
-    // DOM
+    // DOM Elements (Keep existing)
     const $ = id => document.getElementById(id);
     const profileStatus = $('profileStatus');
     const profileCard = $('profileCard');
@@ -780,10 +450,9 @@
     const saveBtn = $('saveBtn');
 
     // Search DOM
-    const searchFriendCode = $('searchFriendCode');
-    const searchAccountId = $('searchAccountId');
-    const targetNameGroup = $('targetNameGroup');
-    const targetNameInput = $('targetName');
+    const searchIdInput = $('searchIdInput');
+    const targetNameInput = $('targetNameInput');
+    const suggestDropdown = $('suggestDropdown');
     const searchBtn = $('searchBtn');
     const searchResult = $('searchResult');
     const resultCard = $('resultCard');
@@ -792,18 +461,19 @@
     const resultSub = $('resultSub');
     const resultTags = $('resultTags');
     const addFriendBtn = $('addFriendBtn');
-
-    const friendsContainer = $('friendsContainer');
-    const emptyState = $('emptyState');
+    const localFriendSearch = $('localFriendSearch');
+    const realFriendsContainer = $('realFriendsContainer');
+    const ghostFriendsContainer = $('ghostFriendsContainer');
+    const realEmptyState = $('realEmptyState');
+    const ghostEmptyState = $('ghostEmptyState');
     const filterChips = document.querySelectorAll('.chip');
     const viewBtns = document.querySelectorAll('.view-btn');
     const navItems = document.querySelectorAll('.nav-item');
 
-    // ========== View/Edit Mode ==========
+    // ... (setViewMode, setEditMode, Event Listeners for Profile - Keep Exact Same) ...
     function setViewMode() {
       isEditMode = false;
       profileCard.classList.add('view-mode');
-
       gameNameInput.disabled = true;
       friendCodeInput.disabled = true;
       accountIdInput.disabled = true;
@@ -811,7 +481,6 @@
       minScoreInput.disabled = true;
       postcardRegionSelect.disabled = true;
       tagCheckboxes.forEach(cb => cb.querySelector('input').disabled = true);
-
       editBtn.classList.remove('hidden');
       saveBtn.classList.add('hidden');
       pendingAvatarFile = null;
@@ -820,7 +489,6 @@
     function setEditMode() {
       isEditMode = true;
       profileCard.classList.remove('view-mode');
-
       gameNameInput.disabled = false;
       friendCodeInput.disabled = false;
       accountIdInput.disabled = false;
@@ -828,88 +496,35 @@
       minScoreInput.disabled = false;
       postcardRegionSelect.disabled = false;
       tagCheckboxes.forEach(cb => cb.querySelector('input').disabled = false);
-
       gameNameInput.placeholder = '輸入遊戲暱稱';
       friendCodeInput.placeholder = '123456789012';
       accountIdInput.placeholder = 'SlVcmjlvSla3';
-
       editBtn.classList.add('hidden');
       saveBtn.classList.remove('hidden');
       setStatus('編輯模式 - 修改後請點擊確認更新', 'info');
     }
-
     editBtn.addEventListener('click', setEditMode);
 
-    // ========== Role Selection ==========
+    // Profile Listeners
     roleCards.forEach(card => {
-      card.addEventListener('click', () => {
-        if (!isEditMode) return;
-        roleCards.forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        selectedRole = card.dataset.role;
-      });
+      card.addEventListener('click', () => { if (!isEditMode) return; roleCards.forEach(c => c.classList.remove('selected')); card.classList.add('selected'); selectedRole = card.dataset.role; });
     });
-
-    // ========== Ticket Config ==========
     ticketOptions.forEach(opt => {
-      opt.addEventListener('click', () => {
-        if (!isEditMode) return;
-        ticketOptions.forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-        ticketMode = opt.dataset.mode;
-        ticketCountRow.classList.toggle('hidden', ticketMode === 'free');
-        if (ticketMode === 'free') ticketCount = 3;
-      });
+      opt.addEventListener('click', () => { if (!isEditMode) return; ticketOptions.forEach(o => o.classList.remove('active')); opt.classList.add('active'); ticketMode = opt.dataset.mode; ticketCountRow.classList.toggle('hidden', ticketMode === 'free'); if (ticketMode === 'free') ticketCount = 3; });
     });
-
-    ticketCountInput.addEventListener('input', e => {
-      ticketCount = parseInt(e.target.value) || 0;
-    });
-
-    // ========== Play Style ==========
+    ticketCountInput.addEventListener('input', e => { ticketCount = parseInt(e.target.value) || 0; });
     styleCards.forEach(card => {
-      card.addEventListener('click', () => {
-        if (!isEditMode) return;
-        styleCards.forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        selectedPlayStyle = card.dataset.style;
-        updateConfigPanels();
-      });
+      card.addEventListener('click', () => { if (!isEditMode) return; styleCards.forEach(c => c.classList.remove('selected')); card.classList.add('selected'); selectedPlayStyle = card.dataset.style; updateConfigPanels(); });
     });
-
-    function updateConfigPanels() {
-      scoreConfigPanel.classList.toggle('show', selectedPlayStyle === 'score');
-      postcardConfigPanel.classList.toggle('show', selectedPlayStyle === 'postcard');
-    }
-
-    minScoreInput.addEventListener('input', e => {
-      minScore = parseInt(e.target.value) || 0;
-    });
-
-    postcardRegionSelect.addEventListener('change', e => {
-      postcardRegion = e.target.value;
-    });
-
+    function updateConfigPanels() { scoreConfigPanel.classList.toggle('show', selectedPlayStyle === 'score'); postcardConfigPanel.classList.toggle('show', selectedPlayStyle === 'postcard'); }
+    minScoreInput.addEventListener('input', e => { minScore = parseInt(e.target.value) || 0; });
+    postcardRegionSelect.addEventListener('change', e => { postcardRegion = e.target.value; });
     tagCheckboxes.forEach(cb => {
-      cb.addEventListener('click', () => {
-        if (!isEditMode) return;
-        const input = cb.querySelector('input');
-        input.checked = !input.checked;
-        cb.classList.toggle('checked', input.checked);
-        updatePostcardTags();
-      });
+      cb.addEventListener('click', () => { if (!isEditMode) return; const input = cb.querySelector('input'); input.checked = !input.checked; cb.classList.toggle('checked', input.checked); updatePostcardTags(); });
     });
+    function updatePostcardTags() { postcardTags = []; tagCheckboxes.forEach(cb => { if (cb.querySelector('input').checked) { postcardTags.push(cb.dataset.tag); } }); }
 
-    function updatePostcardTags() {
-      postcardTags = [];
-      tagCheckboxes.forEach(cb => {
-        if (cb.querySelector('input').checked) {
-          postcardTags.push(cb.dataset.tag);
-        }
-      });
-    }
-
-    // ========== Tab Navigation ==========
+    // Tab Nav
     navItems.forEach(item => {
       item.addEventListener('click', () => {
         const tab = item.dataset.tab;
@@ -923,134 +538,83 @@
       });
     });
 
-    // ========== Status Helper ==========
-    function setStatus(msg, type = 'info') {
-      profileStatus.textContent = msg;
-      profileStatus.className = 'status ' + type;
-    }
+    function setStatus(msg, type = 'info') { profileStatus.textContent = msg; profileStatus.className = 'status ' + type; }
 
-    // ========== Init LIFF ==========
+    // Init
     async function initLiff() {
       try {
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) { liff.login(); return; }
-
         const profile = await liff.getProfile();
         currentUserId = profile.userId;
         currentDisplayName = profile.displayName;
         displayNameEl.textContent = profile.displayName;
         lineIdEl.textContent = 'LINE 登入 ID: ' + profile.userId.substring(0, 8) + '...';
-
         await loadUserProfile(currentUserId);
-      } catch (e) {
-        console.error(e);
-        setStatus('初始化失敗: ' + e.message, 'error');
-      }
+      } catch (e) { console.error(e); setStatus('初始化失敗: ' + e.message, 'error'); }
     }
 
-    // ========== Load Profile ==========
     async function loadUserProfile(userId) {
       try {
         setStatus('載入資料中...', 'loading');
         const res = await fetch('/api/user/profile/' + userId);
         const data = await res.json();
-
         if (data.status === 'success' && data.user) {
           const u = data.user;
-
-          if (u.avatarUrl) {
-            currentAvatarUrl = u.avatarUrl;
-            avatarImg.src = u.avatarUrl;
-            avatarImg.classList.remove('hidden');
-            avatarPlaceholder.classList.add('hidden');
-          }
+          if (u.avatarUrl) { currentAvatarUrl = u.avatarUrl; avatarImg.src = u.avatarUrl; avatarImg.classList.remove('hidden'); avatarPlaceholder.classList.add('hidden'); }
           if (u.displayName) displayNameEl.textContent = u.displayName;
           if (u.gameName) gameNameInput.value = u.gameName;
           if (u.friendCode) friendCodeInput.value = u.friendCode;
           if (u.accountId) accountIdInput.value = u.accountId;
-
-          // Role
+          
           selectedRole = u.role || 'host';
           roleCards.forEach(c => c.classList.toggle('selected', c.dataset.role === selectedRole));
-
-          // Ticket
+          
           const tc = u.ticketConfig || { mode: 'free', count: 3 };
           ticketMode = tc.mode;
           ticketCount = tc.count;
           ticketOptions.forEach(o => o.classList.toggle('active', o.dataset.mode === ticketMode));
           ticketCountRow.classList.toggle('hidden', ticketMode === 'free');
           ticketCountInput.value = ticketCount;
-
-          // Play Style
-          if (u.playStyle) {
-            selectedPlayStyle = u.playStyle;
-            styleCards.forEach(c => c.classList.toggle('selected', c.dataset.style === u.playStyle));
-            updateConfigPanels();
-          }
-
-          // Score Config
+          
+          if (u.playStyle) { selectedPlayStyle = u.playStyle; styleCards.forEach(c => c.classList.toggle('selected', c.dataset.style === u.playStyle)); updateConfigPanels(); }
+          
           const sc = u.scoreConfig || { minScore: 0 };
           minScore = sc.minScore;
           minScoreInput.value = minScore || '';
-
-          // Postcard Config
+          
           const pc = u.postcardConfig || { region: '', tags: [] };
           postcardRegion = pc.region;
           postcardTags = pc.tags || [];
           postcardRegionSelect.value = postcardRegion;
-          tagCheckboxes.forEach(cb => {
-            const checked = postcardTags.includes(cb.dataset.tag);
-            cb.querySelector('input').checked = checked;
-            cb.classList.toggle('checked', checked);
-          });
-
+          tagCheckboxes.forEach(cb => { const checked = postcardTags.includes(cb.dataset.tag); cb.querySelector('input').checked = checked; cb.classList.toggle('checked', checked); });
           setStatus('資料載入完成', 'success');
-        } else {
-          setStatus('請設定您的個人資料', 'info');
-        }
-      } catch (error) {
-        console.error('Load profile error:', error);
-        setStatus('載入失敗', 'error');
-      } finally {
-        setViewMode();
-      }
+        } else { setStatus('請設定您的個人資料', 'info'); }
+      } catch (error) { console.error('Load profile error:', error); setStatus('載入失敗', 'error'); } finally { setViewMode(); }
     }
 
-    // ========== Avatar Upload ==========
     avatarBox.addEventListener('click', () => fileInput.click());
-
     fileInput.addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
       pendingAvatarFile = file;
       const reader = new FileReader();
-      reader.onload = (event) => {
-        avatarImg.src = event.target.result;
-        avatarImg.classList.remove('hidden');
-        avatarPlaceholder.classList.add('hidden');
-        if (!isEditMode) setEditMode();
-        setStatus('已選擇新頭像，請點擊確認更新', 'info');
-      };
+      reader.onload = (event) => { avatarImg.src = event.target.result; avatarImg.classList.remove('hidden'); avatarPlaceholder.classList.add('hidden'); if (!isEditMode) setEditMode(); setStatus('已選擇新頭像，請點擊確認更新', 'info'); };
       reader.readAsDataURL(file);
     });
 
-    // ========== Input Restrictions ==========
     friendCodeInput.addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, ''));
     accountIdInput.addEventListener('input', e => e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, ''));
 
-    // ========== Save Profile ==========
     saveBtn.addEventListener('click', async () => {
       const gameName = gameNameInput.value.trim();
       const friendCode = friendCodeInput.value.trim();
       const accountId = accountIdInput.value.trim();
-
       if (!gameName) { setStatus('請填寫遊戲暱稱', 'error'); return; }
       if (!friendCode || friendCode.length !== 12) { setStatus('請填寫12碼好友代碼', 'error'); return; }
       if (!selectedPlayStyle) { setStatus('請選擇遊玩流派', 'error'); return; }
-
       saveBtn.disabled = true;
       setStatus('儲存中...', 'loading');
-
       try {
         if (pendingAvatarFile) {
           setStatus('上傳頭像中...', 'loading');
@@ -1058,59 +622,27 @@
           fd.append('image', pendingAvatarFile);
           const uploadRes = await fetch('/api/upload', { method: 'POST', body: fd });
           const uploadData = await uploadRes.json();
-          if (uploadData.status === 'success') {
-            currentAvatarUrl = uploadData.url;
-            pendingAvatarFile = null;
-          } else {
-            throw new Error('頭像上傳失敗');
-          }
+          if (uploadData.status === 'success') { currentAvatarUrl = uploadData.url; pendingAvatarFile = null; } else { throw new Error('頭像上傳失敗'); }
         }
-
         setStatus('更新資料中...', 'loading');
         const res = await fetch('/api/user/profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            userId: currentUserId,
-            displayName: currentDisplayName,
-            avatarUrl: currentAvatarUrl || '',
-            gameName,
-            friendCode,
-            accountId,
-            playStyle: selectedPlayStyle,
-            role: selectedRole,
-            ticketConfig: { mode: ticketMode, count: ticketMode === 'free' ? 3 : ticketCount },
-            scoreConfig: { minScore: selectedPlayStyle === 'score' ? minScore : 0 },
-            postcardConfig: {
-              region: selectedPlayStyle === 'postcard' ? postcardRegion : '',
-              tags: selectedPlayStyle === 'postcard' ? postcardTags : []
-            }
+            userId: currentUserId, displayName: currentDisplayName, avatarUrl: currentAvatarUrl || '', gameName, friendCode, accountId, playStyle: selectedPlayStyle, role: selectedRole, ticketConfig: { mode: ticketMode, count: ticketMode === 'free' ? 3 : ticketCount }, scoreConfig: { minScore: selectedPlayStyle === 'score' ? minScore : 0 }, postcardConfig: { region: selectedPlayStyle === 'postcard' ? postcardRegion : '', tags: selectedPlayStyle === 'postcard' ? postcardTags : [] }
           })
         });
         const data = await res.json();
-
-        if (data.status === 'success') {
-          let msg = '儲存成功！';
-          if (data.foundInvites && data.foundInvites.length > 0) {
-            msg += ` 有 ${data.foundInvites.length} 位用戶在找你！`;
-          }
-          setStatus(msg, 'success');
-          setViewMode();
-        } else {
-          throw new Error(data.message);
-        }
-      } catch (e) {
-        setStatus('儲存失敗: ' + e.message, 'error');
-      }
+        if (data.status === 'success') { setStatus('儲存成功！', 'success'); setViewMode(); } else { throw new Error(data.message); }
+      } catch (e) { setStatus('儲存失敗: ' + e.message, 'error'); }
       saveBtn.disabled = false;
     });
 
     // ========== Friend Data Loading ==========
-    
-    // 統一重新載入並合併資料
     async function refreshFriendsView() {
-      await Promise.all([loadFriends(), loadGhostInvites()]);
-      renderFriends();
+      await loadFriends();
+      renderRealFriends();
+      renderGhostFriends();
     }
 
     async function loadFriends() {
@@ -1118,153 +650,376 @@
         const res = await fetch('/api/friend/list/' + currentUserId);
         const data = await res.json();
         if (data.status === 'success') {
-          friendsList = data.friends.map(f => ({ ...f, type: 'friend' }));
+          // 分離 Real Friends 和 Ghost Friends
+          realFriendsList = data.friends.filter(f => f.type === 'friend');
+          ghostFriendsList = data.friends.filter(f => f.type === 'ghost');
         }
       } catch (e) { console.error(e); }
     }
 
-    async function loadGhostInvites() {
+    // ========== Autocomplete Suggestions (合併: 註冊用戶 + 幽靈) ==========
+    searchIdInput.addEventListener('input', () => {
+      clearTimeout(suggestDebounceTimer);
+      const q = searchIdInput.value.trim();
+      if (q.length < 2) {
+        suggestDropdown.classList.add('hidden');
+        return;
+      }
+      suggestDebounceTimer = setTimeout(() => fetchSuggestions(q), 300);
+    });
+
+    async function fetchSuggestions(q) {
       try {
-        const res = await fetch('/api/friend/ghost/' + currentUserId);
+        // 傳入 currentUserId 讓後端判斷是否已訂閱
+        const res = await fetch(`/api/ghost/suggest?q=${encodeURIComponent(q)}&currentUserId=${currentUserId}`);
+        const data = await res.json();
+        if (data.status === 'success' && data.suggestions.length > 0) {
+          renderSuggestions(data.suggestions);
+        } else {
+          suggestDropdown.classList.add('hidden');
+        }
+      } catch (e) { suggestDropdown.classList.add('hidden'); }
+    }
+
+    function renderSuggestions(suggestions) {
+      suggestDropdown.innerHTML = suggestions.map(s => {
+        const name = s.targetName || '未知玩家';
+        const fc = s.friendCode || '';
+        const aid = s.accountId || '';
+        const isUser = s.type === 'user';
+        const isGhost = s.type === 'ghost';
+
+        // 組合顯示的 ID 資訊
+        let idInfo = aid || fc || '無ID';
+
+        // 標籤顯示
+        let typeTag = '';
+        if (isUser) {
+          typeTag = '<span style="background:#4CAF50;color:#fff;padding:2px 6px;border-radius:8px;font-size:10px;margin-left:6px;">✓ 已註冊</span>';
+        } else if (isGhost) {
+          const countText = s.searchCount > 1 ? ` (${s.searchCount}人找過)` : '';
+          typeTag = `<span style="background:#9E9E9E;color:#fff;padding:2px 6px;border-radius:8px;font-size:10px;margin-left:6px;">👻 協尋${countText}</span>`;
+        }
+
+        // 已訂閱標記
+        const subscribedTag = s.isSubscribed ? '<span style="color:#FF9800;font-size:10px;margin-left:4px;">⭐已加</span>' : '';
+
+        return `
+          <div class="suggest-item"
+               data-type="${s.type}"
+               data-name="${name}"
+               data-fc="${fc}"
+               data-aid="${aid}"
+               data-userid="${s.userId || ''}"
+               data-ghostid="${s.ghostId || ''}"
+               data-subscribed="${s.isSubscribed || false}">
+            <div class="suggest-name">${name}${typeTag}${subscribedTag}</div>
+            <div class="suggest-ids">ID: ${idInfo}</div>
+          </div>
+        `;
+      }).join('');
+      suggestDropdown.classList.remove('hidden');
+
+      // Add click listeners for 4 scenarios
+      suggestDropdown.querySelectorAll('.suggest-item').forEach(item => {
+        item.addEventListener('click', () => handleSuggestionClick(item));
+      });
+    }
+
+    // 處理建議項目點擊 - 4 種情境
+    function handleSuggestionClick(item) {
+      const type = item.dataset.type;
+      const name = item.dataset.name;
+      const fc = item.dataset.fc;
+      const aid = item.dataset.aid;
+      const userId = item.dataset.userid;
+      const ghostId = item.dataset.ghostid;
+      const isSubscribed = item.dataset.subscribed === 'true';
+
+      suggestDropdown.classList.add('hidden');
+
+      if (type === 'user') {
+        // 情境 A 或 B：註冊用戶
+        const isAlreadyFriend = realFriendsList.some(f => f.userId === userId);
+
+        if (isAlreadyFriend) {
+          // 情境 A：已經是好友
+          showAlertModal('你們已經是好友了！', '🎉');
+        } else {
+          // 情境 B：不是好友，確認加好友
+          showAddFriendModal(name, userId, aid);
+        }
+      } else if (type === 'ghost') {
+        // 情境 C 或 D：幽靈記錄
+        if (isSubscribed) {
+          // 情境 C：已經加過協尋
+          showAlertModal('已經加過這個協尋好友了！', '⭐');
+        } else {
+          // 情境 D：新的協尋
+          showAddGhostModal(name, fc, aid);
+        }
+      }
+    }
+
+    // Hide dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!suggestDropdown.contains(e.target) && e.target !== searchIdInput) {
+        suggestDropdown.classList.add('hidden');
+      }
+    });
+
+    // ========== Alert Modal ==========
+    function showAlertModal(message, icon = 'ℹ️') {
+      const modal = document.createElement('div');
+      modal.className = 'confirm-modal';
+      modal.innerHTML = `
+        <div class="confirm-modal-content">
+          <div style="font-size:48px; margin-bottom:16px;">${icon}</div>
+          <div class="confirm-modal-title">${message}</div>
+          <div class="confirm-modal-buttons">
+            <button class="btn-confirm" style="flex:1;">好的</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector('.btn-confirm').addEventListener('click', () => modal.remove());
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    }
+
+    // ========== Add Friend Modal (情境 B) ==========
+    function showAddFriendModal(name, userId, accountId) {
+      const modal = document.createElement('div');
+      modal.className = 'confirm-modal';
+      modal.innerHTML = `
+        <div class="confirm-modal-content">
+          <div class="confirm-modal-title">這是您想找的玩家嗎？</div>
+          <div class="confirm-modal-id">
+            <div style="font-size:18px; margin-bottom:8px;">🌱 ${name}</div>
+            <div style="font-size:12px; color:#666;">帳號: ${accountId || '未知'}</div>
+          </div>
+          <div class="confirm-modal-buttons">
+            <button class="btn-cancel">取消</button>
+            <button class="btn-confirm">確認加好友</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelector('.btn-cancel').addEventListener('click', () => modal.remove());
+      modal.querySelector('.btn-confirm').addEventListener('click', async () => {
+        modal.remove();
+        await addRealFriend(userId);
+      });
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    }
+
+    async function addRealFriend(targetUserId) {
+      try {
+        const res = await fetch('/api/friend/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentUserId, targetUserId })
+        });
         const data = await res.json();
         if (data.status === 'success') {
-          // 將 Ghost 資料轉換為與 Friend 相似的結構以便渲染
-          ghostInvites = data.invites.map(g => ({
-            type: 'ghost',
-            gameName: g.targetId, // 使用 targetId (或 targetName)
-            role: 'unknown',
-            playStyle: 'unknown',
-            avatarUrl: null, 
-            id: g.id
-          }));
+          setStatus('✅ 已加入好友！', 'success');
+          resetSearchState();
+          refreshFriendsView();
+        } else {
+          setStatus(data.message || '加入失敗', 'error');
         }
-      } catch (e) { console.error(e); }
+      } catch (e) { setStatus('加入好友失敗', 'error'); }
     }
 
-    // ========== Search Logic Update (New 2-Phase Logic) ==========
+    // ========== Add Ghost Modal (情境 D) ==========
+    function showAddGhostModal(name, friendCode, accountId) {
+      let idLines = [];
+      if (friendCode) idLines.push(`好友代碼: ${friendCode}`);
+      if (accountId) idLines.push(`遊戲帳號: ${accountId}`);
+
+      const modal = document.createElement('div');
+      modal.className = 'confirm-modal';
+      modal.innerHTML = `
+        <div class="confirm-modal-content">
+          <div class="confirm-modal-title">確認加入此協尋名單？</div>
+          <div class="confirm-modal-id">
+            <div style="font-size:18px; margin-bottom:8px;">👻 ${name}</div>
+            <div style="font-size:12px; color:#666;">${idLines.join('<br>') || '無ID資訊'}</div>
+          </div>
+          <div class="confirm-modal-buttons">
+            <button class="btn-cancel">取消</button>
+            <button class="btn-confirm">確認加入協尋</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelector('.btn-cancel').addEventListener('click', () => modal.remove());
+      modal.querySelector('.btn-confirm').addEventListener('click', async () => {
+        modal.remove();
+        await addGhostFromSuggestion(name, friendCode, accountId);
+      });
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    }
+
+    async function addGhostFromSuggestion(name, friendCode, accountId) {
+      try {
+        const res = await fetch('/api/friend/ghost', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            searcherId: currentUserId,
+            targetName: name,
+            friendCode: friendCode || null,
+            accountId: accountId || null
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          setStatus('✅ 已加入協尋名單！', 'success');
+          resetSearchState();
+          refreshFriendsView();
+        } else if (data.status === 'exists') {
+          setStatus('此玩家已在你的協尋名單中', 'info');
+        } else {
+          setStatus('加入失敗: ' + data.message, 'error');
+        }
+      } catch (e) { setStatus('加入失敗', 'error'); }
+    }
+
+    // ========== Search Logic (狀態機) ==========
+    let searchState = 'initial'; // 'initial' | 'not_found'
+
     searchBtn.addEventListener('click', async () => {
-      const fCode = searchFriendCode.value.trim();
-      const aId = searchAccountId.value.trim();
+      const idInput = searchIdInput.value.trim();
       const tName = targetNameInput.value.trim();
 
-      // 1. 紀錄模式 (Record Mode)
-      if (isRecordMode) {
-        if (!fCode || !aId) {
-           setStatus('紀錄協尋名單時，請務必填寫「好友代碼」與「帳號 ID」以便日後比對！', 'error');
-           return;
-        }
+      if (!idInput) {
+        setStatus('請輸入暱稱、好友代碼或帳號ID', 'error');
+        return;
+      }
+
+      suggestDropdown.classList.add('hidden');
+
+      // 如果在 not_found 狀態，處理新增協尋
+      if (searchState === 'not_found') {
         if (!tName) {
-           setStatus('請輸入對方的暱稱！', 'error');
-           return;
+          setStatus('請填寫「對方暱稱」', 'error');
+          return;
         }
 
-        try {
-          searchBtn.disabled = true;
-          searchBtn.textContent = '紀錄中...';
-          const res = await fetch('/api/friend/ghost', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-              searcherId: currentUserId, 
-              targetId: tName, // 這裡示範傳送暱稱，實際可能需調整後端 API 接收 code/id
-              friendCode: fCode,
-              accountId: aId
-            })
-          });
-          const data = await res.json();
-          if(data.status === 'success' || data.status === 'exists') {
-            setStatus('✅ 已加入協尋名單！', 'success');
-            resetSearchState();
-            refreshFriendsView();
-          } else {
-            setStatus('紀錄失敗: ' + data.message, 'error');
-          }
-        } catch(e) { console.error(e); }
-        searchBtn.disabled = false;
+        // 判斷 ID 類型
+        const isNumeric = /^\d+$/.test(idInput);
+        const isAlphanumeric = /^[a-zA-Z0-9]+$/.test(idInput);
+        let fc = null, aid = null;
+
+        if (isNumeric) {
+          fc = idInput;
+        } else if (isAlphanumeric) {
+          aid = idInput;
+        } else {
+          setStatus('請輸入有效的好友代碼(純數字)或帳號ID(英數)', 'error');
+          return;
+        }
+
+        // 顯示確認對話框
+        showCreateGhostConfirmModal(tName, fc, aid);
         return;
       }
 
-      // 2. 一般搜尋模式 (Search Mode)
-      if (!fCode && !aId) {
-        setStatus('請至少輸入一項資料進行搜尋', 'error');
-        return;
-      }
-
+      // 初始狀態：執行搜尋
       searchBtn.disabled = true;
       searchBtn.textContent = '搜尋中...';
       searchResult.classList.remove('show');
-      
-      const query = fCode || aId; 
 
       try {
-        const res = await fetch('/api/friend/search?query=' + encodeURIComponent(query));
+        const res = await fetch('/api/friend/search?query=' + encodeURIComponent(idInput));
         const data = await res.json();
 
         if (data.status === 'found') {
           foundUser = data.user;
           showSearchResult(data.user);
           setStatus('找到用戶！', 'success');
+          searchState = 'initial';
         } else {
-          setStatus('❌ 查無此人。請補全資料以加入協尋紀錄。', 'error');
-          enableRecordMode();
+          // 未找到 - 切換到 not_found 狀態
+          searchState = 'not_found';
+          setStatus('❌ 查無紀錄。請填寫「對方暱稱」後點擊按鈕新增協尋', 'error');
+          targetNameInput.classList.remove('hidden');
+          targetNameInput.focus();
+          searchBtn.textContent = '確認新增協尋';
         }
-      } catch(e) {
+      } catch (e) {
         console.error(e);
         setStatus('搜尋發生錯誤', 'error');
       }
-      
+
       searchBtn.disabled = false;
-      searchBtn.textContent = isRecordMode ? '確認紀錄' : '開始搜尋';
     });
 
-    function showSearchResult(user) {
-      resultAvatar.innerHTML = user.avatarUrl
-        ? `<img src="${user.avatarUrl}">`
-        : '<span>🌱</span>';
-      resultName.textContent = user.gameName || user.displayName || '玩家';
-      resultSub.textContent = `${roleLabels[user.role] || '🏡 主揪'} · ${playStyleLabels[user.playStyle] || '佛系'}`;
+    // 新增協尋確認對話框
+    function showCreateGhostConfirmModal(name, friendCode, accountId) {
+      let idInfo = friendCode ? `好友代碼: ${friendCode}` : `遊戲帳號: ${accountId}`;
 
-      let tags = [];
-      if (user.playStyle === 'score' && user.scoreConfig?.minScore) {
-        tags.push(`最低 ${user.scoreConfig.minScore} 分`);
-      }
-      if (user.playStyle === 'postcard' && user.postcardConfig?.region) {
-        tags.push(regionLabels[user.postcardConfig.region]);
-      }
-      resultTags.textContent = tags.join(' · ');
+      const modal = document.createElement('div');
+      modal.className = 'confirm-modal';
+      modal.innerHTML = `
+        <div class="confirm-modal-content">
+          <div class="confirm-modal-title">查無紀錄，確認要新增該筆協尋嗎？</div>
+          <div class="confirm-modal-id">
+            <div style="font-size:18px; margin-bottom:8px;">👻 ${name}</div>
+            <div style="font-size:12px; color:#666;">${idInfo}</div>
+          </div>
+          <div class="confirm-modal-buttons">
+            <button class="btn-cancel">取消</button>
+            <button class="btn-confirm">確認新增</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
 
-      resultCard.classList.remove('hidden');
-      searchResult.classList.add('show');
+      modal.querySelector('.btn-cancel').addEventListener('click', () => {
+        modal.remove();
+        resetSearchState();
+      });
+      modal.querySelector('.btn-confirm').addEventListener('click', async () => {
+        modal.remove();
+        await addGhostFromSuggestion(name, friendCode, accountId);
+        resetSearchState();
+      });
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
     }
 
-    function enableRecordMode() {
-      isRecordMode = true;
-      targetNameGroup.classList.remove('hidden');
-      searchBtn.textContent = '確認紀錄';
-      searchBtn.classList.remove('btn-primary');
-      searchBtn.classList.add('btn-secondary');
+    function showSearchResult(user) {
+      resultAvatar.innerHTML = user.avatarUrl ? `<img src="${user.avatarUrl}">` : '<span>🌱</span>';
+      resultName.textContent = user.gameName || user.displayName || '玩家';
+      resultSub.textContent = `${roleLabels[user.role] || '🏡 主揪'} · ${playStyleLabels[user.playStyle] || '佛系'}`;
+      let tags = [];
+      if (user.playStyle === 'score' && user.scoreConfig?.minScore) tags.push(`最低 ${user.scoreConfig.minScore} 分`);
+      if (user.playStyle === 'postcard' && user.postcardConfig?.region) tags.push(regionLabels[user.postcardConfig.region]);
+      resultTags.textContent = tags.join(' · ');
+      resultCard.classList.remove('hidden');
+      searchResult.classList.add('show');
+      addFriendBtn.disabled = false;
+      addFriendBtn.textContent = '加好友';
     }
 
     function resetSearchState() {
-      isRecordMode = false;
-      targetNameGroup.classList.add('hidden');
-      searchFriendCode.value = '';
-      searchAccountId.value = '';
+      searchIdInput.value = '';
       targetNameInput.value = '';
-      searchBtn.textContent = '開始搜尋';
-      searchBtn.classList.add('btn-primary');
-      searchBtn.classList.remove('btn-secondary');
+      targetNameInput.classList.add('hidden'); // 隱藏暱稱輸入
       searchResult.classList.remove('show');
       resultCard.classList.add('hidden');
       foundUser = null;
+      suggestDropdown.classList.add('hidden');
+      searchState = 'initial'; // 重置狀態機
+      searchBtn.textContent = '搜尋 / 加入協尋';
     }
 
-    // ========== Add Friend ==========
     addFriendBtn.addEventListener('click', async () => {
       if (!foundUser) return;
       addFriendBtn.disabled = true;
       addFriendBtn.textContent = '...';
-
       try {
         const res = await fetch('/api/friend/add', {
           method: 'POST',
@@ -1272,50 +1027,49 @@
           body: JSON.stringify({ currentUserId, targetUserId: foundUser.userId })
         });
         const data = await res.json();
-        if (data.status === 'success') {
-          addFriendBtn.textContent = '已加入 ✓';
-          refreshFriendsView();
-        } else {
-          addFriendBtn.textContent = data.message;
-        }
-      } catch (e) {
-        addFriendBtn.textContent = '失敗';
-      }
+        if (data.status === 'success') { addFriendBtn.textContent = '已加入 ✓'; refreshFriendsView(); } else { addFriendBtn.textContent = data.message; }
+      } catch (e) { addFriendBtn.textContent = '失敗'; }
     });
 
-    // ========== Render Friends Update (Merged & Detailed) ==========
-    function renderFriends() {
-      const container = $('friendsContainer');
-      container.innerHTML = '';
-      
-      // 合併好友與協尋名單
-      const combinedList = [...friendsList, ...ghostInvites];
-      
-      // 篩選
-      const filtered = currentFilter === 'all'
-        ? combinedList
-        : combinedList.filter(f => f.playStyle === currentFilter || f.type === 'ghost'); // Ghost 預設在全部顯示
+    // ========== Local Friend Search ==========
+    localFriendSearch.addEventListener('input', (e) => {
+      localSearchQuery = e.target.value.trim().toLowerCase();
+      renderRealFriends();
+    });
+
+    // ========== Render Real Friends ==========
+    function renderRealFriends() {
+      realFriendsContainer.innerHTML = '';
+
+      // 先過濾 playStyle
+      let filtered = currentFilter === 'all'
+        ? realFriendsList
+        : realFriendsList.filter(f => f.playStyle === currentFilter);
+
+      // 再本地搜尋過濾
+      if (localSearchQuery) {
+        filtered = filtered.filter(f => {
+          const name = (f.gameName || f.displayName || '').toLowerCase();
+          const aid = (f.accountId || '').toLowerCase();
+          return name.includes(localSearchQuery) || aid.includes(localSearchQuery);
+        });
+      }
 
       if (filtered.length === 0) {
-        emptyState.classList.remove('hidden');
+        realEmptyState.classList.remove('hidden');
         return;
       }
-      emptyState.classList.add('hidden');
+      realEmptyState.classList.add('hidden');
 
       filtered.forEach(f => {
         const el = document.createElement('div');
-        const isGhost = f.type === 'ghost';
-        el.className = 'friend-card' + (isGhost ? ' ghost' : ''); // 使用 friend-card 保持與原始 CSS 兼容
+        el.className = 'friend-card';
 
-        // 處理票券顯示
         const tc = f.ticketConfig || { mode: 'free', count: 3 };
         const tickets = tc.mode === 'free' ? 3 : tc.count;
         const ticketClass = tickets >= 3 ? 'green' : tickets > 0 ? 'yellow' : 'gray';
-        
-        // 處理頭像
         const avatarSrc = f.avatarUrl ? `<img src="${f.avatarUrl}">` : '<span>🌱</span>';
 
-        // 處理細節文字 (地區/分數)
         let detailText = '';
         if (f.playStyle === 'score' && f.scoreConfig?.minScore) {
           detailText = `最低 ${f.scoreConfig.minScore} 分`;
@@ -1324,44 +1078,75 @@
         }
 
         if (currentView === 'grid') {
-            // Grid View: 新的長方形樣式，但保留所有 Badge 資訊
-            const roleClass = f.role === 'guest' ? 'role-guest' : 'role-host';
-            const styleClass = 'style-' + (f.playStyle || 'casual');
-            
-            el.innerHTML = `
-              ${isGhost ? '<div class="ghost-tag">協尋中</div>' : `<div class="ticket-badge ${ticketClass}">${tickets}次</div>`}
-              <div class="friend-avatar">
-                ${avatarSrc}
-              </div>
-              <div class="friend-name">${f.gameName || f.displayName || '玩家'}</div>
-              ${!isGhost ? `
-              <div class="friend-badges">
-                <span class="badge ${roleClass}">${f.role === 'guest' ? '打手' : '主揪'}</span>
-                <span class="badge ${styleClass}">${playStyleLabels[f.playStyle] || '佛系'}</span>
-              </div>
-              ${detailText ? `<div class="friend-detail">${detailText}</div>` : ''}
-              ` : `
-              <div class="friend-detail" style="color:#D32F2F;">等待加入...</div>
-              <button class="delete-btn" onclick="deleteGhostInvite('${f.id}')">✕ 刪除</button>
-              `}
-            `;
+          const roleClass = f.role === 'guest' ? 'role-guest' : 'role-host';
+          const styleClass = 'style-' + (f.playStyle || 'casual');
+          el.innerHTML = `
+            <div class="ticket-badge ${ticketClass}">${tickets}次</div>
+            <div class="friend-avatar">${avatarSrc}</div>
+            <div class="friend-name">${f.gameName || f.displayName || '玩家'}</div>
+            <div class="friend-badges">
+              <span class="badge ${roleClass}">${f.role === 'guest' ? '打手' : '主揪'}</span>
+              <span class="badge ${styleClass}">${playStyleLabels[f.playStyle] || '佛系'}</span>
+            </div>
+            ${f.accountId ? `<div class="friend-detail" style="color:#666; font-size:10px;">ID: ${f.accountId}</div>` : ''}
+            ${detailText ? `<div class="friend-detail">${detailText}</div>` : ''}
+          `;
         } else {
-            // List View: 保持原始樣式
-            el.innerHTML = `
-              <div class="friend-avatar">${avatarSrc}</div>
-              <div class="friend-info">
-                <div class="friend-name">${f.gameName || f.displayName || '玩家'}${isGhost ? ' (協尋中)' : ''}</div>
-                <div class="friend-sub">
-                  ${isGhost ? '等待加入...' : `${roleLabels[f.role] || '🏡'} · ${playStyleLabels[f.playStyle] || '佛系'}${detailText ? ' · ' + detailText : ''}`}
-                </div>
-              </div>
-              <div class="friend-right">
-                ${!isGhost ? `<div class="ticket-count ${ticketClass}">${tickets}</div>` : ''}
-                ${isGhost ? `<button style="color:red;border:none;background:none;font-weight:bold;font-size:16px;" onclick="deleteGhostInvite('${f.id}')">✕</button>` : ''}
-              </div>
-            `;
+          el.innerHTML = `
+            <div class="friend-avatar">${avatarSrc}</div>
+            <div class="friend-info">
+              <div class="friend-name">${f.gameName || f.displayName || '玩家'}</div>
+              <div class="friend-sub">${roleLabels[f.role] || '🏡'} · ${playStyleLabels[f.playStyle] || '佛系'}${f.accountId ? ' · ' + f.accountId : ''}${detailText ? ' · ' + detailText : ''}</div>
+            </div>
+            <div class="friend-right">
+              <div class="ticket-count ${ticketClass}">${tickets}</div>
+            </div>
+          `;
         }
-        container.appendChild(el);
+        realFriendsContainer.appendChild(el);
+      });
+    }
+
+    // ========== Render Ghost Friends ==========
+    function renderGhostFriends() {
+      ghostFriendsContainer.innerHTML = '';
+
+      if (ghostFriendsList.length === 0) {
+        ghostEmptyState.classList.remove('hidden');
+        return;
+      }
+      ghostEmptyState.classList.add('hidden');
+
+      ghostFriendsList.forEach(f => {
+        const el = document.createElement('div');
+        el.className = 'friend-card ghost';
+
+        const globalCount = f.globalSearchCount || 1;
+
+        if (currentView === 'grid') {
+          el.innerHTML = `
+            <div class="ghost-tag">協尋中</div>
+            <div class="friend-avatar"><span>👻</span></div>
+            <div class="friend-name">${f.gameName || f.displayName || '未知玩家'}</div>
+            <div class="friend-detail" style="color:#D32F2F;">等待加入...</div>
+            <div class="friend-detail" style="color:#666; font-size:10px; margin-top:2px;">
+           ID: ${f.accountId || '未知'}</div>
+            <div class="ghost-global-count">曾有 ${globalCount} 個用戶嘗試查詢</div>
+            <button class="delete-btn" onclick="deleteGhostInvite('${f.id}')">✕ 刪除</button>
+          `;
+        } else {
+          el.innerHTML = `
+            <div class="friend-avatar"><span>👻</span></div>
+            <div class="friend-info">
+              <div class="friend-name">${f.gameName || f.displayName || '未知玩家'} (協尋中)</div>
+              <div class="friend-sub">等待加入... · ${globalCount} 人查詢過</div>
+            </div>
+            <div class="friend-right">
+              <button style="color:red;border:none;background:none;font-weight:bold;font-size:16px;" onclick="deleteGhostInvite('${f.id}')">✕</button>
+            </div>
+          `;
+        }
+        ghostFriendsContainer.appendChild(el);
       });
     }
 
@@ -1371,7 +1156,7 @@
         filterChips.forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
         currentFilter = chip.dataset.filter;
-        renderFriends();
+        renderRealFriends();
       });
     });
 
@@ -1381,23 +1166,23 @@
         viewBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentView = btn.dataset.view;
-        friendsContainer.className = 'friends-container ' + currentView + '-mode';
-        renderFriends();
+        realFriendsContainer.className = 'friends-container ' + currentView + '-mode';
+        ghostFriendsContainer.className = 'friends-container ' + currentView + '-mode';
+        renderRealFriends();
+        renderGhostFriends();
       });
     });
-    
-    // Ghost Delete (Global scope for onclick)
+
+    // Ghost Delete (Global scope)
     window.deleteGhostInvite = async function(ghostId) {
-      if(!confirm('確定要刪除此協尋紀錄嗎？')) return;
+      if (!confirm('確定要刪除此協尋紀錄嗎？')) return;
       try {
         await fetch('/api/friend/ghost/' + ghostId, {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ searcherId: currentUserId })
         });
-        // Update local list & re-render
-        ghostInvites = ghostInvites.filter(g => g.id !== ghostId);
-        renderFriends();
+        refreshFriendsView();
       } catch (e) { console.error(e); }
     };
 
