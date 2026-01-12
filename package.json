@@ -14,6 +14,7 @@
   "dependencies": {
     "@line/bot-sdk": "^10.5.0",
     "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
     "express": "^5.2.1",
     "firebase-admin": "^13.6.0",
     "multer": "^2.0.2"

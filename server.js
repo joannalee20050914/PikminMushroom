@@ -1,3 +1,4 @@
+console.log('>>> 正在啟動新版 EJS 伺服器... <<<');
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
