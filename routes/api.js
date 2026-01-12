@@ -453,4 +453,70 @@ router.delete('/friend/ghost/:ghostId', async (req, res) => {
   }
 });
 
+// --- Battle / War Room Routes ---
+
+// POST /api/battle/create - 建立新戰場 (目前僅實作 Casual Mode)
+router.post('/battle/create', async (req, res) => {
+  try {
+    const { hostId, mode, remainingTime, currentIngameCount } = req.body;
+
+    // 1. 基本驗證
+    if (!hostId) {
+      return res.status(400).json({ status: 'error', message: '缺少 Host ID' });
+    }
+    if (!remainingTime || isNaN(remainingTime)) {
+      return res.status(400).json({ status: 'error', message: '時間格式錯誤' });
+    }
+
+    // 2. 確認主揪是否為註冊用戶
+    const userDoc = await getUser(hostId); // 使用你在 userModel 寫好的 helper
+    if (!userDoc) {
+      return res.status(403).json({ status: 'error', message: '請先註冊個人檔案' });
+    }
+
+    // 3. 計算過期時間
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + remainingTime * 60000); // 分鐘轉毫秒
+
+    // 4. 計算所需空位 (防呆：如果輸入 5 人，則需求為 0，這房間應該無效，但這裡先允許並設為 0)
+    let maxSlots = 5;
+    let requiredSlots = maxSlots - (parseInt(currentIngameCount) || 1);
+    if (requiredSlots < 0) requiredSlots = 0;
+
+    // 5. 建立資料物件
+    const newBattle = {
+      hostId: hostId,
+      hostName: userDoc.displayName || userDoc.gameName || '未知主揪',
+      hostAvatar: userDoc.avatarUrl || '',
+      mode: mode || 'casual', // casual, power, postcard
+      status: 'recruiting',   // recruiting, locked, finished
+      createdAt: now.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      remainingTimeInitial: parseInt(remainingTime), // 紀錄初始輸入的時間供參考
+      currentIngameCount: parseInt(currentIngameCount) || 1,
+      maxSlots: maxSlots,
+      requiredSlots: requiredSlots,
+      participants: [hostId], // 主揪預設加入
+      // 以下為 Power/Postcard 預留欄位，Casual 模式下可為空
+      mushroomType: null,
+      mushroomSize: null,
+      targetScore: null,
+      locationTitle: null
+    };
+
+    // 6. 寫入 Firestore
+    const docRef = await db.collection('battles').add(newBattle);
+
+    res.json({
+      status: 'success',
+      message: '開局成功',
+      battleId: docRef.id
+    });
+
+  } catch (error) {
+    console.error('Create battle error:', error);
+    res.status(500).json({ status: 'error', message: '伺服器錯誤: ' + error.message });
+  }
+});
+
 module.exports = router;

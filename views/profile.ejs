@@ -292,6 +292,7 @@
           if (u.gameName) gameNameInput.value = u.gameName;
           if (u.friendCode) friendCodeInput.value = u.friendCode;
           if (u.accountId) accountIdInput.value = u.accountId;
+          if (data.status === 'success' && data.user) {const u = data.user;  localStorage.setItem('pikmin_userId', u.userId);localStorage.setItem('pikmin_userRole', u.role || 'host'); }
           
           selectedRole = u.role || 'host';
           roleCards.forEach(c => c.classList.toggle('selected', c.dataset.role === selectedRole));

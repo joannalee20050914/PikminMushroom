@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>發布召集 - 蘑菇戰情室</title>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* 本頁專屬樣式：分頁標籤 */
+    .tab-nav {
+      display: flex;
+      background: #fff;
+      margin: 15px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 0;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #8D6E63;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      color: #8BC34A;
+      border-bottom-color: #8BC34A;
+      background: #F1F8E9;
+    }
+    .mode-content { display: none; }
+    .mode-content.active { display: block; }
+    
+    /* 戰力計算機假介面 */
+    .calc-box {
+      background: #333;
+      color: #0f0;
+      font-family: monospace;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    
+    /* 蘑菇圖示選擇 (簡易版) */
+    .mushroom-select {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    .m-option {
+        border: 2px solid #E0E0E0;
+        border-radius: 8px;
+        padding: 8px;
+        text-align: center;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .m-option.selected { border-color: #8BC34A; background: #E8F5E9; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1>發布召集令</h1>
+  </header>
+
+  <div class="status" id="statusBox" style="display:none;"></div>
+
+  <div class="tab-nav">
+    <div class="tab-btn active" data-mode="casual">🌱 佛系組</div>
+    <div class="tab-btn" data-mode="power">🔥 戰力組</div>
+    <div class="tab-btn" data-mode="postcard">📮 明信片</div>
+  </div>
+
+  <div id="mode-casual" class="mode-content active">
+    <div class="card">
+      <div class="card-title">🌱 佛系開局：有打就好</div>
+      <div class="form-group">
+        <label class="form-label">遊戲內剩餘時間 (分鐘)</label>
+        <input type="number" class="form-input" id="casualTime" placeholder="例如: 180" inputmode="numeric">
+        <div style="font-size:11px; color:#888; margin-top:4px;">* 若小於 10 分鐘，系統將標示為瀕死蘑菇</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">目前菇內人數 (含你自己)</label>
+        <div class="ticket-toggle">
+          <div class="ticket-option active" onclick="setCasualCount(1)">1人</div>
+          <div class="ticket-option" onclick="setCasualCount(2)">2人</div>
+          <div class="ticket-option" onclick="setCasualCount(3)">3人</div>
+          <div class="ticket-option" onclick="setCasualCount(4)">4人</div>
+        </div>
+        <input type="hidden" id="casualCount" value="1">
+      </div>
+      <div class="status info">
+        預計招募 <strong id="recruitCount">4</strong> 人
+      </div>
+      <button class="btn btn-primary" id="btnSubmitCasual">發布召集 (免費)</button>
+    </div>
+  </div>
+
+  <div id="mode-power" class="mode-content">
+    <div class="card">
+      <div class="card-title">🔥 戰力開局：追求四星</div>
+      
+      <div class="calc-box">
+        [系統] 戰力計算機<br>
+        預估所需戰力: --<br>
+        目前達成率: 0%
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">蘑菇種類</label>
+        <select class="form-select" disabled>
+          <option>🔴 紅色 (Red)</option>
+          <option>🟡 黃色 (Yellow)</option>
+          <option>🔵 藍色 (Blue)</option>
+          <option>🟣 紫色 (Purple)</option>
+          <option>⚪ 白色 (White)</option>
+          <option>🌸 粉色 (Pink)</option>
+          <option>⚫ 灰色 (Gray)</option>
+          <option>🔥 火焰 (Fire)</option>
+          <option>💧 水流 (Water)</option>
+          <option>💎 水晶 (Crystal)</option>
+          <option>⚡ 電氣 (Electric)</option>
+          <option>☠️ 毒素 (Poison)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">蘑菇大小</label>
+        <div class="toggle-row">
+            <div class="style-card">小</div>
+            <div class="style-card">普通</div>
+            <div class="style-card">大</div>
+            <div class="style-card">巨大</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">四星目標分數</label>
+        <input type="number" class="form-input" disabled placeholder="系統將自動帶入 Wiki 數據">
+      </div>
+      
+      <div class="form-group">
+        <label class="tag-checkbox checked">
+          <input type="checkbox" checked disabled> ⚠️ 要求使用票卷 (Ticket)
+        </label>
+      </div>
+
+      <button class="btn btn-secondary" disabled>功能開發中...</button>
+    </div>
+  </div>
+
+  <div id="mode-postcard" class="mode-content">
+    <div class="card">
+      <div class="card-title">📮 明信片開局：景點收集</div>
+      
+      <div class="form-group">
+        <label class="form-label">我的最愛 (快速開局)</label>
+        <select class="form-select" disabled>
+          <option>請選擇常用菇點...</option>
+          <option>台北車站</option>
+          <option>家中附近</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">地點標題 (必填)</label>
+        <input type="text" class="form-input" disabled placeholder="例如: 台北101">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">上傳截圖</label>
+        <div class="avatar-box" style="width:100%; height:120px; border-radius:10px; border-style:dashed;">
+            <div style="color:#aaa;">點擊上傳圖片</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">給路人的話</label>
+        <textarea class="form-input" disabled placeholder="這張卡片很漂亮喔！歡迎來拿"></textarea>
+      </div>
+
+      <button class="btn btn-secondary" disabled>功能開發中...</button>
+    </div>
+  </div>
+
+  <%- include('partials/nav') %>
+
+  <script>
+    const LIFF_ID = '2008860728-JUuJ0O3M'; // 請確認 ID 正確
+    let currentUserId = null;
+
+    // DOM Elements
+    const $ = id => document.getElementById(id);
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const modeContents = document.querySelectorAll('.mode-content');
+    const statusBox = $('statusBox');
+    
+    // Casual Mode Elements
+    const casualTimeInput = $('casualTime');
+    const casualCountInput = $('casualCount');
+    const recruitCountEl = $('recruitCount');
+    const btnSubmitCasual = $('btnSubmitCasual');
+
+    // UI Logic: Tab Switching
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        modeContents.forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        $('mode-' + btn.dataset.mode).classList.add('active');
+      });
+    });
+
+    // UI Logic: Casual Mode Count Selection
+    window.setCasualCount = function(count) {
+        casualCountInput.value = count;
+        // Update visual selection
+        const options = document.querySelectorAll('#mode-casual .ticket-option');
+        options.forEach((opt, idx) => {
+            if (idx + 1 === count) opt.classList.add('active');
+            else opt.classList.remove('active');
+        });
+        // Update text
+        recruitCountEl.textContent = 5 - count;
+    };
+
+    function setStatus(msg, type='info') {
+        statusBox.textContent = msg;
+        statusBox.className = 'status ' + type;
+        statusBox.style.display = 'block';
+        setTimeout(() => { statusBox.style.display = 'none'; }, 3000);
+    }
+
+    // Initialize LIFF
+    async function initLiff() {
+        try {
+            await liff.init({ liffId: LIFF_ID });
+            if (!liff.isLoggedIn()) {
+                liff.login();
+                return;
+            }
+            const profile = await liff.getProfile();
+            currentUserId = profile.userId;
+        } catch (e) {
+            console.error(e);
+            setStatus('LIFF 初始化失敗', 'error');
+        }
+    }
+
+    // Submit Logic: Casual Mode
+    btnSubmitCasual.addEventListener('click', async () => {
+        if (!currentUserId) {
+            setStatus('尚未登入，請稍候...', 'error');
+            return;
+        }
+
+        const remainingTime = parseInt(casualTimeInput.value);
+        const currentCount = parseInt(casualCountInput.value);
+
+        // Validation
+        if (isNaN(remainingTime) || remainingTime <= 0) {
+            setStatus('請輸入正確的剩餘時間', 'error');
+            return;
+        }
+
+        btnSubmitCasual.disabled = true;
+        btnSubmitCasual.textContent = '發布中...';
+
+        try {
+            const res = await fetch('/api/battle/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    hostId: currentUserId,
+                    mode: 'casual',
+                    remainingTime: remainingTime,
+                    currentIngameCount: currentCount
+                })
+            });
+
+            const data = await res.json();
+
+            if (data.status === 'success') {
+                setStatus('發布成功！即將跳轉...', 'success');
+                // 成功後跳轉到戰情室列表 (或該房間的詳細頁)
+                setTimeout(() => {
+                    window.location.href = '/battle'; 
+                }, 1000);
+            } else {
+                setStatus(data.message || '發布失敗', 'error');
+                btnSubmitCasual.disabled = false;
+                btnSubmitCasual.textContent = '發布召集 (免費)';
+            }
+        } catch (e) {
+            console.error(e);
+            setStatus('網路錯誤', 'error');
+            btnSubmitCasual.disabled = false;
+            btnSubmitCasual.textContent = '發布召集 (免費)';
+        }
+    });
+
+    // Start
+    initLiff();
+  </script>
+</body>
+</html>

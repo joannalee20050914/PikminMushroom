@@ -138,11 +138,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
 
 /* Navigation */
-.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 100; }
-.nav-item { flex: 1; padding: 12px 0; text-align: center; cursor: pointer; transition: all 0.2s; border-top: 3px solid transparent; color: #5D4037; text-decoration: none;}
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; display: flex; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 100; min-width: 0;}
+.nav-item { flex: 1; padding: 8px 0; text-align: center; cursor: pointer; transition: all 0.2s; border-top: 3px solid transparent; color: #5D4037; text-decoration: none;}
 .nav-item.active { color: #8BC34A; border-top-color: #8BC34A; }
 .nav-item .icon { font-size: 20px; }
-.nav-item .label { font-size: 11px; margin-top: 2px; }
+.nav-item .label { font-size: 10px; margin-top: 2px;white-space: nowrap; }
 .hidden { display: none !important; }
 
 /* Dropdown & Modals */
