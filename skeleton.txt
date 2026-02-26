@@ -1,0 +1,97 @@
+views/profile.ejs:  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+views/profile.ejs:  <div class="status info" id="profileStatus">正在載入...</div>
+views/profile.ejs:  <div class="card view-mode" id="profileCard">
+views/profile.ejs:      <div class="avatar-box" id="avatarBox">
+views/profile.ejs:        <span class="placeholder" id="avatarPlaceholder">🌱</span>
+views/profile.ejs:        <img id="avatarImg" class="hidden" alt="頭像">
+views/profile.ejs:      <input type="file" id="fileInput" accept="image/*" hidden>
+views/profile.ejs:        <div class="name" id="displayName">載入中...</div>
+views/profile.ejs:        <div class="sub" id="lineId"></div>
+views/profile.ejs:      <input type="text" class="form-input" id="gameName" placeholder="尚未設定" disabled>
+views/profile.ejs:        <input type="text" class="form-input" id="accountId" placeholder="尚未設定" disabled>
+views/profile.ejs:    <button class="btn btn-secondary" id="editBtn">✏️ 編輯資料</button>
+views/profile.ejs:    <button class="btn btn-primary hidden" id="saveBtn">確認更新</button>
+views/profile.ejs:    <button type="button" id="btn-minus-ticket" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">➖</button>
+views/profile.ejs:    <span id="ticket-display" style="font-weight: bold; min-width: 30px; text-align: center;">--</span>
+views/profile.ejs:    <button type="button" id="btn-plus-ticket" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">➕</button>
+views/profile.ejs:        <input type="checkbox" id="toggle-auto-refresh" checked style="width: 16px; height: 16px;">
+views/profile.ejs:    const LIFF_ID = '2008860728-JUuJ0O3M'; // 請確認這是正確的 ID
+views/profile.ejs:    let currentUserId = null;
+views/profile.ejs:    let currentDisplayName = null;
+views/profile.ejs:    let currentAvatarUrl = null;
+views/profile.ejs:    let pendingAvatarFile = null;
+views/profile.ejs:    let isEditMode = false;
+views/profile.ejs:    let currentTicketCount = 3;
+views/profile.ejs:    const $ = id => document.getElementById(id);
+views/profile.ejs:    const profileStatus = $('profileStatus');
+views/profile.ejs:    const profileCard = $('profileCard');
+views/profile.ejs:    const avatarBox = $('avatarBox');
+views/profile.ejs:    const avatarImg = $('avatarImg');
+views/profile.ejs:    const avatarPlaceholder = $('avatarPlaceholder');
+views/profile.ejs:    const fileInput = $('fileInput');
+views/profile.ejs:    const displayNameEl = $('displayName');
+views/profile.ejs:    const lineIdEl = $('lineId');
+views/profile.ejs:    const gameNameInput = $('gameName');
+views/profile.ejs:    const accountIdInput = $('accountId');
+views/profile.ejs:    const editBtn = $('editBtn');
+views/profile.ejs:    const saveBtn = $('saveBtn');
+views/profile.ejs:    const ticketDisplay = document.getElementById('ticket-display');
+views/profile.ejs:    const btnMinus = document.getElementById('btn-minus-ticket');
+views/profile.ejs:    const btnPlus = document.getElementById('btn-plus-ticket');
+views/profile.ejs:    //const toggleAutoRefresh = document.getElementById('toggle-auto-refresh');
+views/profile.ejs:    function setStatus(msg, type = 'info') { profileStatus.textContent = msg; profileStatus.className = 'status ' + type; }
+views/profile.ejs:    function setViewMode() {
+views/profile.ejs:    function setEditMode() {
+views/profile.ejs:      const file = e.target.files[0];
+views/profile.ejs:      const reader = new FileReader();
+views/profile.ejs:      const gameName = gameNameInput.value.trim();
+views/profile.ejs:      const accountId = accountIdInput.value.trim();
+views/profile.ejs:          const fd = new FormData();
+views/profile.ejs:          const uploadRes = await fetch('/api/upload', { method: 'POST', body: fd });
+views/profile.ejs:          const uploadData = await uploadRes.json();
+views/profile.ejs:        const res = await fetch('/api/user/profile', {
+views/profile.ejs:        const data = await res.json();
+views/profile.ejs:    async function initLiff() {
+views/profile.ejs:        const profile = await liff.getProfile();
+views/profile.ejs:    async function loadUserProfile(userId) {
+views/profile.ejs:        const res = await fetch('/api/user/profile/' + userId);
+views/profile.ejs:        const data = await res.json();
+views/profile.ejs:          const u = data.user;
+views/profile.ejs:          //if (data.status === 'success' && data.user) {const u = data.user;  localStorage.setItem('pikmin_userId', u.userId); }
+views/profile.ejs:      const ticketDisplay = document.getElementById('ticket-display');
+views/profile.ejs:      const toggleAutoRefresh = document.getElementById('toggle-auto-refresh');
+views/profile.ejs:  async function autoSaveTicketCount(newCount) {
+views/profile.ejs:      const res = await fetch('/api/user/ticket', {
+views/profile.ejs:      const data = await res.json();
+routes/api.js:const express = require('express');
+routes/api.js:const router = express.Router();
+routes/api.js:const {db} = require('../config/firebase'); 
+routes/api.js:    const { userId } = req.params;
+routes/api.js:    const doc = await db.collection('users').doc(userId).get();
+routes/api.js:      let userData = doc.data();
+routes/api.js:      const todayStr = new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
+routes/api.js:    const { userId, displayName, avatarUrl, gameName, accountId } = req.body;
+routes/api.js:    const { userId, ticketCount, autoRefresh } = req.body;
+routes/api.js:    const todayStr = new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
+routes/api.js:    const { userId } = req.params;
+routes/api.js:    const friendsSnap = await db.collection('users').doc(userId).collection('friends').get();
+routes/api.js:    const friendsList = [];
+routes/api.js:    for (const doc of friendsSnap.docs) {
+routes/api.js:      const friendId = doc.id;
+routes/api.js:      const userSnap = await db.collection('users').doc(friendId).get();
+routes/api.js:        const userData = userSnap.data();
+routes/api.js:    const { query } = req.query;
+routes/api.js:    const byIdSnap = await db.collection('users').where('accountId', '==', query).get();
+routes/api.js:    const byNameSnap = await db.collection('users').where('gameName', '==', query).get();
+routes/api.js:    let foundUser = null;
+routes/api.js:    const { currentUserId, targetUserId } = req.body;
+routes/api.js:    const now = new Date();
+routes/api.js:    const { q } = req.query;
+routes/api.js:    const usersById = db.collection('users')
+routes/api.js:    const usersByGameName = db.collection('users')
+routes/api.js:    const [uIdSnap, uGameNameSnap] = await Promise.all([
+routes/api.js:    const suggestionsMap = new Map();
+routes/api.js:    const addItems = (snapshot) => {
+routes/api.js:        const data = doc.data();
+routes/api.js:        const key = data.accountId;
+routes/api.js:    const suggestions = Array.from(suggestionsMap.values());
