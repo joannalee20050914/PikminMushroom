@@ -45,6 +45,8 @@ router.post('/user/profile', async (req, res) => {
   }
 });
 
+
+
 // POST: 處理圖片上傳 (MVP 暫存版)
 // profile.ejs 有呼叫 /api/upload，這裡提供一個基礎回應避免前端報錯 404
 router.post('/upload', async (req, res) => {
@@ -54,6 +56,30 @@ router.post('/upload', async (req, res) => {
     res.json({ status: 'success', url: 'https://via.placeholder.com/150' });
   } catch (error) {
     res.status(500).json({ status: 'error', message: '上傳失敗' });
+  }
+});
+
+// POST: 獨立更新打菇次數 (自動儲存用)
+router.post('/user/ticket', async (req, res) => {
+  try {
+    const { userId, ticketCount } = req.body;
+    
+    // 檢查參數是否都有正確傳入
+    if (!userId || typeof ticketCount !== 'number') {
+      return res.status(400).json({ status: 'error', message: '參數錯誤或缺少' });
+    }
+
+    // 這裡繼續使用 set 搭配 merge: true
+    // 這樣即使這是一個全新註冊、還沒按過任何儲存按鈕的帳號，也不會因為找不到文件而報錯
+    await db.collection('users').doc(userId).set({
+      ticketCount: ticketCount,
+      updatedAt: new Date()
+    }, { merge: true });
+
+    res.json({ status: 'success' });
+  } catch (error) {
+    console.error('Update ticket error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
   }
 });
 

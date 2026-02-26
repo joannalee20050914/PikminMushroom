@@ -43,7 +43,17 @@
     <button class="btn btn-secondary" id="editBtn">✏️ 編輯資料</button>
     <button class="btn btn-primary hidden" id="saveBtn">確認更新</button>
     </div>
+</div>
+
+<div class="form-group" style="margin-top: 15px;">
+  <label style="display: block; margin-bottom: 8px; font-weight: bold;">今日剩餘打蘑菇次數</label>
+  <div style="display: flex; align-items: center; gap: 20px; font-size: 1.5rem; background: #f5f5f5; padding: 10px; border-radius: 8px; width: fit-content;">
+    <button type="button" id="btn-minus-ticket" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">➖</button>
+    <span id="ticket-display" style="font-weight: bold; min-width: 30px; text-align: center;">3</span>
+    <button type="button" id="btn-plus-ticket" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">➕</button>
   </div>
+</div>
+  
 
   <%- include('partials/nav') %>
 
@@ -54,6 +64,7 @@
     let currentAvatarUrl = null;
     let pendingAvatarFile = null;
     let isEditMode = false;
+    let currentTicketCount = 3;
 
     // DOM Elements
     const $ = id => document.getElementById(id);
@@ -69,6 +80,9 @@
     const accountIdInput = $('accountId');
     const editBtn = $('editBtn');
     const saveBtn = $('saveBtn');
+    const ticketDisplay = document.getElementById('ticket-display');
+    const btnMinus = document.getElementById('btn-minus-ticket');
+    const btnPlus = document.getElementById('btn-plus-ticket');
 
     function setStatus(msg, type = 'info') { profileStatus.textContent = msg; profileStatus.className = 'status ' + type; }
 
@@ -137,6 +151,7 @@
       } catch (e) { setStatus('儲存失敗: ' + e.message, 'error'); }
       saveBtn.disabled = false;
     });
+    
 
     // Init Logic
     async function initLiff() {
@@ -169,6 +184,47 @@
         } else { setStatus('請設定您的個人資料', 'info'); }
       } catch (error) { console.error('Load profile error:', error); setStatus('載入失敗', 'error'); } finally { setViewMode(); }
     }
+
+  async function autoSaveTicketCount(newCount) {
+    try {
+      // 呼叫我們等一下要在後端新增的專屬 API
+      const res = await fetch('/api/user/ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          userId: currentUserId, // 確保你有抓到目前的登入者 ID
+          ticketCount: newCount 
+        })
+      });
+      const data = await res.json();
+      if (data.status !== 'success') {
+        console.error('次數儲存失敗:', data.message);
+      }
+    } catch (err) {
+      console.error('API 呼叫發生錯誤:', err);
+    }
+  }
+
+  // 綁定減號按鈕 (最低限制為 0)
+  btnMinus.addEventListener('click', () => {
+    if (currentTicketCount > 0) {
+      currentTicketCount--;
+      ticketDisplay.innerText = currentTicketCount; // 優先更新畫面，讓使用者感覺不到延遲
+      autoSaveTicketCount(currentTicketCount);      // 背景執行儲存
+    }
+  });
+
+  // 綁定加號按鈕
+  btnPlus.addEventListener('click', () => {
+    currentTicketCount++;
+    ticketDisplay.innerText = currentTicketCount;
+    autoSaveTicketCount(currentTicketCount);
+  });
+  
+
+
+
+
 
     // Start
     initLiff();
