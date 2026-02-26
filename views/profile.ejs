@@ -7,6 +7,7 @@
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
   <header class="app-header">
     <h1>蘑菇皮友會</h1>
@@ -34,89 +35,14 @@
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label class="form-label">好友代碼 (12碼)</label>
-        <input type="text" class="form-input" id="friendCode" placeholder="尚未設定" maxlength="12" inputmode="numeric" disabled>
-      </div>
-      <div class="form-group">
         <label class="form-label">遊戲帳號 ID</label>
         <input type="text" class="form-input" id="accountId" placeholder="尚未設定" disabled>
       </div>
     </div>
-    <div class="form-group">
-      <label class="form-label">你的角色</label>
-      <div class="toggle-row">
-        <div class="role-card selected" data-role="host">
-          <div class="emoji">🏡</div>
-          <div class="label">鄉村 / 主揪</div>
-          <div class="desc">我有蘑菇可以揪人</div>
-        </div>
-        <div class="role-card" data-role="guest">
-          <div class="emoji">🏙️</div>
-          <div class="label">城市 / 打手</div>
-          <div class="desc">我想被揪去打蘑菇</div>
-        </div>
-      </div>
-    </div>
-    <div class="form-group ticket-config">
-      <label class="form-label">蘑菇次數</label>
-      <div class="ticket-toggle">
-        <div class="ticket-option active" data-mode="free">免費 3 次</div>
-        <div class="ticket-option" data-mode="paid">課金模式</div>
-      </div>
-      <div class="ticket-count-row hidden" id="ticketCountRow">
-        <input type="number" class="form-input" id="ticketCount" value="3" min="0" max="99" disabled>
-        <span class="unit">次 / 天</span>
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">遊玩流派</label>
-      <div class="toggle-row">
-        <div class="style-card" data-style="casual">
-          <div class="emoji">🌱</div>
-          <div class="label">佛系</div>
-        </div>
-        <div class="style-card" data-style="score">
-          <div class="emoji">🔥</div>
-          <div class="label">高分</div>
-        </div>
-        <div class="style-card" data-style="postcard">
-          <div class="emoji">📮</div>
-          <div class="label">明信片</div>
-        </div>
-      </div>
-      <div class="config-panel" id="scoreConfigPanel">
-        <div class="panel-title">🔥 高分流派設定</div>
-        <div class="form-group" style="margin-bottom:0">
-          <label class="form-label">最低分數要求</label>
-          <input type="number" class="form-input" id="minScore" placeholder="例如: 150" inputmode="numeric" disabled>
-        </div>
-      </div>
-      <div class="config-panel" id="postcardConfigPanel">
-        <div class="panel-title">📮 明信片流派設定</div>
-        <div class="form-group">
-          <label class="form-label">偏好地區</label>
-          <select class="form-select" id="postcardRegion" disabled>
-            <option value="">請選擇</option>
-            <option value="japan">日本</option>
-            <option value="taiwan">台灣</option>
-            <option value="usa">美國</option>
-            <option value="europe">歐洲</option>
-            <option value="other">其他</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin-bottom:0">
-          <label class="form-label">風格標籤</label>
-          <div class="tag-group" id="postcardTags">
-            <label class="tag-checkbox" data-tag="nature"><input type="checkbox">🌲 大自然</label>
-            <label class="tag-checkbox" data-tag="building"><input type="checkbox">🏛️ 建築</label>
-            <label class="tag-checkbox" data-tag="art"><input type="checkbox">🎨 藝術</label>
-            <label class="tag-checkbox" data-tag="water"><input type="checkbox">🌊 水邊</label>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div>
     <button class="btn btn-secondary" id="editBtn">✏️ 編輯資料</button>
     <button class="btn btn-primary hidden" id="saveBtn">確認更新</button>
+    </div>
   </div>
 
   <%- include('partials/nav') %>
@@ -129,15 +55,6 @@
     let pendingAvatarFile = null;
     let isEditMode = false;
 
-    // Profile data
-    let selectedRole = 'host';
-    let ticketMode = 'free';
-    let ticketCount = 3;
-    let selectedPlayStyle = '';
-    let minScore = 0;
-    let postcardRegion = '';
-    let postcardTags = [];
-
     // DOM Elements
     const $ = id => document.getElementById(id);
     const profileStatus = $('profileStatus');
@@ -149,19 +66,7 @@
     const displayNameEl = $('displayName');
     const lineIdEl = $('lineId');
     const gameNameInput = $('gameName');
-    const friendCodeInput = $('friendCode');
     const accountIdInput = $('accountId');
-    const roleCards = document.querySelectorAll('.role-card');
-    const ticketOptions = document.querySelectorAll('.ticket-option');
-    const ticketCountRow = $('ticketCountRow');
-    const ticketCountInput = $('ticketCount');
-    const styleCards = document.querySelectorAll('.style-card');
-    const scoreConfigPanel = $('scoreConfigPanel');
-    const postcardConfigPanel = $('postcardConfigPanel');
-    const minScoreInput = $('minScore');
-    const postcardRegionSelect = $('postcardRegion');
-    const postcardTagsEl = $('postcardTags');
-    const tagCheckboxes = document.querySelectorAll('.tag-checkbox');
     const editBtn = $('editBtn');
     const saveBtn = $('saveBtn');
 
@@ -171,12 +76,7 @@
       isEditMode = false;
       profileCard.classList.add('view-mode');
       gameNameInput.disabled = true;
-      friendCodeInput.disabled = true;
       accountIdInput.disabled = true;
-      ticketCountInput.disabled = true;
-      minScoreInput.disabled = true;
-      postcardRegionSelect.disabled = true;
-      tagCheckboxes.forEach(cb => cb.querySelector('input').disabled = true);
       editBtn.classList.remove('hidden');
       saveBtn.classList.add('hidden');
       pendingAvatarFile = null;
@@ -186,14 +86,7 @@
       isEditMode = true;
       profileCard.classList.remove('view-mode');
       gameNameInput.disabled = false;
-      friendCodeInput.disabled = false;
       accountIdInput.disabled = false;
-      ticketCountInput.disabled = false;
-      minScoreInput.disabled = false;
-      postcardRegionSelect.disabled = false;
-      tagCheckboxes.forEach(cb => cb.querySelector('input').disabled = false);
-      gameNameInput.placeholder = '輸入遊戲暱稱';
-      friendCodeInput.placeholder = '123456789012';
       accountIdInput.placeholder = 'SlVcmjlvSla3';
       editBtn.classList.add('hidden');
       saveBtn.classList.remove('hidden');
@@ -202,24 +95,6 @@
 
     // Event Listeners
     editBtn.addEventListener('click', setEditMode);
-    
-    roleCards.forEach(card => {
-      card.addEventListener('click', () => { if (!isEditMode) return; roleCards.forEach(c => c.classList.remove('selected')); card.classList.add('selected'); selectedRole = card.dataset.role; });
-    });
-    ticketOptions.forEach(opt => {
-      opt.addEventListener('click', () => { if (!isEditMode) return; ticketOptions.forEach(o => o.classList.remove('active')); opt.classList.add('active'); ticketMode = opt.dataset.mode; ticketCountRow.classList.toggle('hidden', ticketMode === 'free'); if (ticketMode === 'free') ticketCount = 3; });
-    });
-    ticketCountInput.addEventListener('input', e => { ticketCount = parseInt(e.target.value) || 0; });
-    styleCards.forEach(card => {
-      card.addEventListener('click', () => { if (!isEditMode) return; styleCards.forEach(c => c.classList.remove('selected')); card.classList.add('selected'); selectedPlayStyle = card.dataset.style; updateConfigPanels(); });
-    });
-    function updateConfigPanels() { scoreConfigPanel.classList.toggle('show', selectedPlayStyle === 'score'); postcardConfigPanel.classList.toggle('show', selectedPlayStyle === 'postcard'); }
-    minScoreInput.addEventListener('input', e => { minScore = parseInt(e.target.value) || 0; });
-    postcardRegionSelect.addEventListener('change', e => { postcardRegion = e.target.value; });
-    tagCheckboxes.forEach(cb => {
-      cb.addEventListener('click', () => { if (!isEditMode) return; const input = cb.querySelector('input'); input.checked = !input.checked; cb.classList.toggle('checked', input.checked); updatePostcardTags(); });
-    });
-    function updatePostcardTags() { postcardTags = []; tagCheckboxes.forEach(cb => { if (cb.querySelector('input').checked) { postcardTags.push(cb.dataset.tag); } }); }
 
     avatarBox.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', e => {
@@ -231,16 +106,13 @@
       reader.readAsDataURL(file);
     });
 
-    friendCodeInput.addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, ''));
     accountIdInput.addEventListener('input', e => e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, ''));
 
     saveBtn.addEventListener('click', async () => {
       const gameName = gameNameInput.value.trim();
-      const friendCode = friendCodeInput.value.trim();
       const accountId = accountIdInput.value.trim();
       if (!gameName) { setStatus('請填寫遊戲暱稱', 'error'); return; }
-      if (!friendCode || friendCode.length !== 12) { setStatus('請填寫12碼好友代碼', 'error'); return; }
-      if (!selectedPlayStyle) { setStatus('請選擇遊玩流派', 'error'); return; }
+      if (!accountId) { setStatus('請填寫遊戲帳號id', 'error'); return; }
       saveBtn.disabled = true;
       setStatus('儲存中...', 'loading');
       try {
@@ -257,7 +129,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            userId: currentUserId, displayName: currentDisplayName, avatarUrl: currentAvatarUrl || '', gameName, friendCode, accountId, playStyle: selectedPlayStyle, role: selectedRole, ticketConfig: { mode: ticketMode, count: ticketMode === 'free' ? 3 : ticketCount }, scoreConfig: { minScore: selectedPlayStyle === 'score' ? minScore : 0 }, postcardConfig: { region: selectedPlayStyle === 'postcard' ? postcardRegion : '', tags: selectedPlayStyle === 'postcard' ? postcardTags : [] }
+            userId: currentUserId, displayName: currentDisplayName, avatarUrl: currentAvatarUrl || '', gameName, accountId
           })
         });
         const data = await res.json();
@@ -290,31 +162,9 @@
           if (u.avatarUrl) { currentAvatarUrl = u.avatarUrl; avatarImg.src = u.avatarUrl; avatarImg.classList.remove('hidden'); avatarPlaceholder.classList.add('hidden'); }
           if (u.displayName) displayNameEl.textContent = u.displayName;
           if (u.gameName) gameNameInput.value = u.gameName;
-          if (u.friendCode) friendCodeInput.value = u.friendCode;
           if (u.accountId) accountIdInput.value = u.accountId;
-          if (data.status === 'success' && data.user) {const u = data.user;  localStorage.setItem('pikmin_userId', u.userId);localStorage.setItem('pikmin_userRole', u.role || 'host'); }
+          if (data.status === 'success' && data.user) {const u = data.user;  localStorage.setItem('pikmin_userId', u.userId); }
           
-          selectedRole = u.role || 'host';
-          roleCards.forEach(c => c.classList.toggle('selected', c.dataset.role === selectedRole));
-          
-          const tc = u.ticketConfig || { mode: 'free', count: 3 };
-          ticketMode = tc.mode;
-          ticketCount = tc.count;
-          ticketOptions.forEach(o => o.classList.toggle('active', o.dataset.mode === ticketMode));
-          ticketCountRow.classList.toggle('hidden', ticketMode === 'free');
-          ticketCountInput.value = ticketCount;
-          
-          if (u.playStyle) { selectedPlayStyle = u.playStyle; styleCards.forEach(c => c.classList.toggle('selected', c.dataset.style === u.playStyle)); updateConfigPanels(); }
-          
-          const sc = u.scoreConfig || { minScore: 0 };
-          minScore = sc.minScore;
-          minScoreInput.value = minScore || '';
-          
-          const pc = u.postcardConfig || { region: '', tags: [] };
-          postcardRegion = pc.region;
-          postcardTags = pc.tags || [];
-          postcardRegionSelect.value = postcardRegion;
-          tagCheckboxes.forEach(cb => { const checked = postcardTags.includes(cb.dataset.tag); cb.querySelector('input').checked = checked; cb.classList.toggle('checked', checked); });
           setStatus('資料載入完成', 'success');
         } else { setStatus('請設定您的個人資料', 'info'); }
       } catch (error) { console.error('Load profile error:', error); setStatus('載入失敗', 'error'); } finally { setViewMode(); }

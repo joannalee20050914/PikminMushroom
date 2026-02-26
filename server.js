@@ -6,6 +6,9 @@ const linebotRouter = require('./routes/linebot');
 const apiRouter = require('./routes/api');
 
 const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true}));
+
 const PORT = process.env.PORT || 3000;
 
 // 1. 設定 View Engine 為 EJS

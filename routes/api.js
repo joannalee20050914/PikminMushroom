@@ -1,73 +1,190 @@
-// GET /api/ghost/suggest - 搜尋建議 (升級版：混合搜尋 真實用戶 + 幽靈紀錄)
+const express = require('express');
+const router = express.Router();
+const {db} = require('../config/firebase'); 
+
+// ==========================================
+// 1. 個人資料相關 (對應 profile.ejs)
+// ==========================================
+
+// GET: 載入個人資料
+router.get('/user/profile/:userId', async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const doc = await db.collection('users').doc(userId).get();
+    
+    if (doc.exists) {
+      res.json({ status: 'success', user: doc.data() });
+    } else {
+      res.json({ status: 'not_found', user: null });
+    }
+  } catch (error) {
+    console.error('Load profile error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// POST: 儲存或更新個人資料
+router.post('/user/profile', async (req, res) => {
+  try {
+    const { userId, displayName, avatarUrl, gameName, accountId } = req.body;
+    
+    // 使用 set 搭配 merge: true，確保只更新有傳入的欄位，不會洗掉原有資料
+    await db.collection('users').doc(userId).set({
+      userId,
+      displayName,
+      avatarUrl,
+      gameName,
+      accountId,
+      updatedAt: new Date()
+    }, { merge: true });
+
+    res.json({ status: 'success', message: '資料更新成功' });
+  } catch (error) {
+    console.error('Save profile error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// POST: 處理圖片上傳 (MVP 暫存版)
+// profile.ejs 有呼叫 /api/upload，這裡提供一個基礎回應避免前端報錯 404
+router.post('/upload', async (req, res) => {
+  try {
+    // 實務上這裡需要 multer 中介軟體來解析 FormData 並上傳至雲端空間 (如 Firebase Storage)
+    // 為了讓 MVP 流程能跑通，這裡暫時回傳一個預設的圖片網址
+    res.json({ status: 'success', url: 'https://via.placeholder.com/150' });
+  } catch (error) {
+    res.status(500).json({ status: 'error', message: '上傳失敗' });
+  }
+});
+
+// ==========================================
+// 2. 好友系統相關 (對應 friends.ejs)
+// ==========================================
+
+// GET: 獲取真實好友列表
+router.get('/friend/list/:userId', async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    // 假設好友關係儲存在 users/{userId}/friends 集合中
+    const friendsSnap = await db.collection('users').doc(userId).collection('friends').get();
+    const friendsList = [];
+    
+    // 根據好友清單中的 ID，去 users 集合抓取對應的詳細資料
+    for (const doc of friendsSnap.docs) {
+      const friendId = doc.id;
+      const userSnap = await db.collection('users').doc(friendId).get();
+      
+      if (userSnap.exists) {
+        const userData = userSnap.data();
+        // MVP 3: 確保有 ticketCount 屬性，預設為 3
+        userData.ticketCount = userData.ticketCount !== undefined ? userData.ticketCount : 3;
+        friendsList.push(userData);
+      }
+    }
+
+    res.json({ status: 'success', friends: friendsList });
+  } catch (error) {
+    console.error('Load friends error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// GET: 搜尋單一玩家 (用於「查詢/加入」按鈕)
+router.get('/friend/search', async (req, res) => {
+  try {
+    const { query } = req.query;
+    if (!query) return res.json({ status: 'error', message: '缺少查詢條件' });
+
+    // 同時檢查 accountId 與 gameName (完全比對)
+    const byIdSnap = await db.collection('users').where('accountId', '==', query).get();
+    const byNameSnap = await db.collection('users').where('gameName', '==', query).get();
+
+    let foundUser = null;
+    if (!byIdSnap.empty) {
+      foundUser = byIdSnap.docs[0].data();
+    } else if (!byNameSnap.empty) {
+      foundUser = byNameSnap.docs[0].data();
+    }
+
+    if (foundUser) {
+      res.json({ status: 'found', user: foundUser });
+    } else {
+      res.json({ status: 'not_found' });
+    }
+  } catch (error) {
+    console.error('Search friend error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// POST: 新增真實好友
+router.post('/friend/add', async (req, res) => {
+  try {
+    const { currentUserId, targetUserId } = req.body;
+    if (!currentUserId || !targetUserId) throw new Error('缺少使用者 ID');
+
+    // 實作雙向加入：在雙方的 friends 集合中互相建立文件
+    const now = new Date();
+    await db.collection('users').doc(currentUserId).collection('friends').doc(targetUserId).set({
+      addedAt: now
+    });
+    await db.collection('users').doc(targetUserId).collection('friends').doc(currentUserId).set({
+      addedAt: now
+    });
+
+    res.json({ status: 'success', message: '已成功加入好友！' });
+  } catch (error) {
+    console.error('Add friend error:', error);
+    res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// ==========================================
+// 3. 搜尋建議相關 (對應 friends.ejs 的 Autocomplete)
+// ==========================================
+
+// GET: 搜尋建議 (僅搜尋已註冊的真實用戶)
 router.get('/ghost/suggest', async (req, res) => {
   try {
     const { q } = req.query;
     if (!q || q.length < 1) return res.json({ status: 'success', suggestions: [] });
 
-    // 為了符合 Firestore 查詢限制，我們主要搜尋 AccountID 與 暱稱
-    
-    // --- 1. 搜尋「已註冊用戶 (users)」 ---
+    // 透過 accountId進行前綴搜尋
     const usersById = db.collection('users')
       .where('accountId', '>=', q)
       .where('accountId', '<=', q + '\uf8ff')
-      .limit(3)
+      .limit(5)
       .get();
       
-    // 注意：Firestore 不支援同時對不同欄位做 Range Filter，這裡簡化為只搜 ID 與 顯示名稱
-    // 如果要搜 friendCode，建議另外發一個 query
-    const usersByName = db.collection('users')
-      .where('displayName', '>=', q)
-      .where('displayName', '<=', q + '\uf8ff')
-      .limit(3)
-      .get();
-
-    // --- 2. 搜尋「幽靈紀錄 (ghost_invites)」 ---
-    const ghostsById = db.collection('ghost_invites')
-      .where('accountId', '>=', q)
-      .where('accountId', '<=', q + '\uf8ff')
+    const usersByGameName = db.collection('users')
+      .where('gameName', '>=', q)
+      .where('gameName', '<=', q + '\uf8ff')
       .limit(5)
       .get();
 
-    const ghostsByName = db.collection('ghost_invites')
-      .where('targetName', '>=', q)
-      .where('targetName', '<=', q + '\uf8ff')
-      .limit(5)
-      .get();
-
-    // 平行執行所有查詢
-    const [uIdSnap, uNameSnap, gIdSnap, gNameSnap] = await Promise.all([
-      usersById, usersByName, ghostsById, ghostsByName
+    const [uIdSnap, uGamesnap] = await Promise.all([
+      usersById, usersByGameName
     ]);
 
     const suggestionsMap = new Map();
 
-    // Helper: 處理資料並加入 Map (去重)
-    const addItems = (snapshot, type) => {
+    const addItems = (snapshot) => {
       snapshot.forEach(doc => {
         const data = doc.data();
-        // 優先使用 accountId 作為 Key，沒有則用 friendCode
-        const key = data.accountId || data.friendCode;
+        const key = data.accountId;
         
-        // 過濾掉沒有 ID 的資料 (無法加入)
         if (key && !suggestionsMap.has(key)) {
           suggestionsMap.set(key, {
             accountId: data.accountId,
-            friendCode: data.friendCode,
-            // 真實用戶用 displayName / gameName，幽靈用 targetName
-            targetName: type === 'user' ? (data.displayName || data.gameName) : (data.targetName),
-            type: type // 標記是 'user' 還是 'ghost'，前端 CSS 會用到 (.tag-user / .tag-ghost)
+            targetName: data.gameName || '未設定遊戲暱稱'
           });
         }
       });
     };
 
-    // 先加入真實用戶 (優先顯示)
-    addItems(uIdSnap, 'user');
-    addItems(uNameSnap, 'user');
-    
-    // 再加入幽靈紀錄
-    addItems(gIdSnap, 'ghost');
-    addItems(gNameSnap, 'ghost');
+    addItems(uIdSnap);
+    addItems(uGameNameSnap);
 
     const suggestions = Array.from(suggestionsMap.values());
     res.json({ status: 'success', suggestions });
@@ -77,3 +194,6 @@ router.get('/ghost/suggest', async (req, res) => {
     res.status(500).json({ status: 'error', suggestions: [] });
   }
 });
+
+// ====== 檔案最底部：匯出 router ======
+module.exports = router;
