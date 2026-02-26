@@ -3,45 +3,213 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>蘑菇皮友會 - 好友列表</title>
+  <title>好友列表 - 蘑菇皮友會</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* === 專屬樣式 === */
+    .search-section {
+      position: relative;
+      margin-bottom: 15px;
+    }
+    .input-hint {
+      font-size: 11px;
+      color: #8D6E63;
+      margin-top: 6px;
+      margin-left: 4px;
+    }
+    
+    /* 雙輸入框模式 (登錄用) */
+    .register-form {
+      display: none; /* 預設隱藏 */
+      flex-direction: column;
+      gap: 12px;
+      background: #FFF3E0; /* 區別登錄模式 */
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px dashed #FFB74D;
+    }
+    .register-form.show { display: flex; }
+    .register-label { font-size: 12px; font-weight: bold; color: #E65100; margin-bottom: 4px; }
+
+    /* 自動完成建議列表 */
+    .suggestion-list {
+      position: absolute;
+      top: 100%; left: 0; right: 0;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 0 0 8px 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+      max-height: 200px; overflow-y: auto;
+      display: none;
+    }
+    .suggestion-list.show { display: block; }
+    .suggestion-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover { background: #F1F8E9; }
+    .s-main { font-weight: 600; font-size: 14px; color: #333; }
+    .s-sub { font-size: 11px; color: #888; font-family: monospace; }
+    .s-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+    .tag-ghost { background: #E0E0E0; color: #616161; }
+    .tag-user { background: #E8F5E9; color: #2E7D32; }
+
+    /* 分區標題 */
+    .section-header {
+      display: flex;
+      align-items: center; gap: 8px;
+      margin: 25px 0 10px 0; padding-bottom: 5px;
+      border-bottom: 2px solid #E0E0E0;
+      color: #5D4037; font-weight: bold;
+      font-size: 15px;
+    }
+    .section-header .count {
+      background: #E0E0E0; color: #5D4037;
+      border-radius: 10px;
+      padding: 2px 8px; font-size: 11px;
+    }
+
+    /* 本地過濾搜尋欄 */
+    .local-search-box {
+      margin-bottom: 15px;
+      position: relative;
+    }
+    .local-search-input {
+      width: 100%; padding: 10px 14px 10px 36px;
+      border: 1px solid #E0E0E0; border-radius: 20px;
+      font-size: 13px; background: #FAFAFA;
+    }
+    .local-search-icon {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: #9E9E9E;
+    }
+
+    /* Grid Mode 卡片 */
+    .friends-container.grid-mode {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    .friends-container.grid-mode .friend-card {
+      background: linear-gradient(0deg, #E8F5E9 0%, #FFFFFF 40%);
+      border: 1px solid #E0E0E0; border-radius: 16px;
+      padding: 15px; position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column;
+    }
+    .friends-container.grid-mode .friend-avatar {
+      width: 100%; height: 120px;
+      border-radius: 12px;
+      margin: 0 0 10px 0;
+      background: #f0f0f0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .friends-container.grid-mode .friend-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .friends-container.grid-mode .friend-avatar span { font-size: 40px; }
+    .friends-container.grid-mode .friend-name {
+      font-size: 14px; font-weight: 600; text-align: center;
+      margin-bottom: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .friends-container.grid-mode .friend-id {
+      font-size: 10px;
+      color: #8D6E63; text-align: center;
+      margin-bottom: 6px; font-family: monospace;
+    }
+    
+    /* 幽靈樣式 */
+    .friend-card.ghost {
+      opacity: 0.95;
+      border: 2px dashed #BDBDBD !important;
+      background: #FAFAFA !important;
+    }
+    .friend-card.ghost .friend-avatar { filter: grayscale(100%); }
+    .ghost-tag {
+      font-size: 10px; color: #fff; background: #9E9E9E;
+      padding: 4px 8px;
+      border-radius: 10px;
+      position: absolute; top: 10px; left: 10px; z-index: 10;
+    }
+    .search-count-text {
+      font-size: 9px; color: #FF9800; text-align: center; margin-top: 4px;
+    }
+    .friend-card.ghost .delete-btn {
+        position: absolute;
+        bottom: 10px; right: 10px;
+        color: #D32F2F; background: none; border: none;
+        font-weight: bold; cursor: pointer;
+    }
+
+    /* List Mode */
+    .friends-container.list-mode { display: flex; flex-direction: column; gap: 10px; }
+    .friends-container.list-mode .friend-card { 
+      display: flex; align-items: center; gap: 12px; 
+      background: #fff; border-radius: 12px; padding: 12px; 
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .friends-container.list-mode .friend-avatar { width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; }
+    
+    .empty-state { text-align: center; padding: 20px; color: #A1887F; font-size: 13px; }
+    .hidden { display: none !important; }
+    
+    /* Badges */
+    .badge { padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; margin: 0 2px; }
+    .badge.role-host { background: #DCEDC8; color: #33691E; }
+    .badge.role-guest { background: #E3F2FD; color: #1565C0; }
+    .badge.style-casual { background: #E8F5E9; color: #2E7D32; }
+    .badge.style-score { background: #FFF3E0; color: #E65100; }
+    .badge.style-postcard { background: #FCE4EC; color: #AD1457; }
+    
+    .ticket-badge { position: absolute; top: 10px; right: 10px; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; z-index: 5; }
+    .ticket-badge.green { background: #4CAF50; }
+    .ticket-badge.yellow { background: #FFC107; color: #5D4037; }
+    .ticket-badge.gray { background: #9E9E9E; }
+  </style>
 </head>
 <body>
   <header class="app-header">
-    <h1>蘑菇皮友會</h1>
+    <h1>好友列表</h1>
   </header>
 
-  <div class="status" id="statusBox" style="display:none;"></div>
+  <div class="status" id="statusBox" style="display:none; margin: 15px;"></div>
 
-  <div class="card">
+  <div class="card" style="margin: 15px;">
     <div class="card-title">➕ 加入/新增登錄好友</div>
-    <div class="search-inputs">
-      <div style="position:relative;">
-        <input type="text" class="form-input" id="searchIdInput" placeholder="輸入暱稱、好友代碼 或 帳號ID" autocomplete="off">
-        <div id="suggestDropdown" class="suggest-dropdown hidden"></div>
-      </div>
-      <input type="text" class="form-input hidden" id="targetNameInput" placeholder="對方暱稱 (必填)">
-    </div>
-    <button class="btn btn-primary" id="searchBtn">搜尋 / 加入協尋</button>
-    <div class="search-result" id="searchResult">
-      <div class="result-card" id="resultCard">
-        <div class="result-avatar" id="resultAvatar"><span>🌱</span></div>
-        <div class="result-info">
-          <div class="result-name" id="resultName"></div>
-          <div class="result-sub" id="resultSub"></div>
-          <div class="result-tags" id="resultTags"></div>
-        </div>
-        <button class="add-btn" id="addFriendBtn">加好友</button>
+    
+    <div id="searchModeDiv">
+      <div class="search-section">
+        <input type="text" class="form-input" id="inputQuery" placeholder="輸入好友代碼 / 遊戲帳號ID / 暱稱" autocomplete="off">
+        <div class="input-hint">💡 輸入任一項即可查詢，點擊下方建議可快速加入</div>
+        <div class="suggestion-list" id="querySuggestions"></div>
       </div>
     </div>
+
+    <div id="registerModeDiv" class="register-form">
+      <div style="text-align:center; font-size:13px; color:#E65100; margin-bottom:5px;">
+        ⚠️ 查無此人，請補全資料以登錄協尋
+      </div>
+      <div>
+        <div class="register-label">遊戲帳號 ID (必填)</div>
+        <input type="text" class="form-input" id="regId" placeholder="例如: PikminPlayer123">
+      </div>
+      <div>
+        <div class="register-label">玩家暱稱 (必填)</div>
+        <input type="text" class="form-input" id="regName" placeholder="例如: 小皮">
+      </div>
+      <button class="btn btn-secondary" id="cancelRegBtn" style="padding:8px;">取消</button>
+    </div>
+
+    <button class="btn btn-primary" id="actionBtn" style="margin-top:10px;">查詢 / 加入</button>
   </div>
 
-  <div class="card">
-    <div class="card-title">👥 互為好友</div>
-    <div class="local-search">
-      <input type="text" class="form-input" id="localFriendSearch" placeholder="🔍 搜尋已加好友 (暱稱/帳號ID)">
-    </div>
+  <div class="card" style="margin: 15px;">
     <div class="toolbar">
       <div class="filter-chips">
         <div class="chip active" data-filter="all">全部</div>
@@ -54,22 +222,25 @@
         <button class="view-btn" data-view="list">☰</button>
       </div>
     </div>
-    <div class="friends-container grid-mode" id="realFriendsContainer"></div>
-    <div class="empty-state hidden" id="realEmptyState">
-      <div class="icon">👥</div>
-      <div>還沒有好友</div>
-      <div style="font-size:12px;margin-top:4px;">使用上方搜尋加入好友吧！</div>
-    </div>
-  </div>
 
-  <div class="card">
-    <div class="card-title">👻 協尋/幽靈名單</div>
-    <div class="friends-container grid-mode" id="ghostFriendsContainer"></div>
-    <div class="empty-state hidden" id="ghostEmptyState">
-      <div class="icon">👻</div>
-      <div>沒有協尋中的玩家</div>
-      <div style="font-size:12px;margin-top:4px;">搜尋時若找不到玩家，可加入協尋清單</div>
+    <div class="local-search-box">
+      <span class="local-search-icon">🔍</span>
+      <input type="text" class="local-search-input" id="localFilterInput" placeholder="在列表中搜尋暱稱或ID...">
     </div>
+
+    <div class="section-header">
+      <span>🤝 互為好友</span>
+      <span class="count" id="realCount">0</span>
+    </div>
+    <div class="friends-container grid-mode" id="realFriendsContainer"></div>
+    <div class="empty-state hidden" id="realEmpty">沒有符合條件的好友</div>
+
+    <div class="section-header" style="margin-top: 30px; border-bottom-color: #BDBDBD;">
+      <span>👻 協尋名單 (幽靈)</span>
+      <span class="count" id="ghostCount">0</span>
+    </div>
+    <div class="friends-container grid-mode" id="ghostFriendsContainer"></div>
+    <div class="empty-state hidden" id="ghostEmpty">目前沒有協尋中的玩家</div>
   </div>
 
   <%- include('partials/nav') %>
@@ -78,50 +249,46 @@
     const LIFF_ID = '2008860728-JUuJ0O3M';
     let currentUserId = null;
 
-    // Friends data
-    let realFriendsList = [];
-    let ghostFriendsList = [];
+    // Data
+    let friendsList = [];
+    let ghostInvites = [];
     let currentFilter = 'all';
     let currentView = 'grid';
-    let foundUser = null;
-    let localSearchQuery = '';
-    let suggestDebounceTimer = null;
-    let searchState = 'initial';
+    let localFilterText = '';
+    let isRegisterMode = false;
 
-    const playStyleLabels = { casual: '佛系', score: '高分', postcard: '明信片' };
     const roleLabels = { host: '🏡 主揪', guest: '🏙️ 打手' };
-    const regionLabels = { japan: '日本', taiwan: '台灣', usa: '美國', europe: '歐洲', other: '其他' };
+    const playStyleLabels = { casual: '佛系', score: '高分', postcard: '明信片' };
 
     // DOM Elements
     const $ = id => document.getElementById(id);
     const statusBox = $('statusBox');
-    const searchIdInput = $('searchIdInput');
-    const targetNameInput = $('targetNameInput');
-    const suggestDropdown = $('suggestDropdown');
-    const searchBtn = $('searchBtn');
-    const searchResult = $('searchResult');
-    const resultCard = $('resultCard');
-    const resultAvatar = $('resultAvatar');
-    const resultName = $('resultName');
-    const resultSub = $('resultSub');
-    const resultTags = $('resultTags');
-    const addFriendBtn = $('addFriendBtn');
-    const localFriendSearch = $('localFriendSearch');
+    
+    // Inputs & Modes
+    const searchModeDiv = $('searchModeDiv');
+    const registerModeDiv = $('registerModeDiv');
+    const inputQuery = $('inputQuery');
+    const querySuggestions = $('querySuggestions');
+    const regId = $('regId');
+    const regName = $('regName');
+    const actionBtn = $('actionBtn');
+    const cancelRegBtn = $('cancelRegBtn');
+
+    // Lists
+    const localFilterInput = $('localFilterInput');
     const realFriendsContainer = $('realFriendsContainer');
     const ghostFriendsContainer = $('ghostFriendsContainer');
-    const realEmptyState = $('realEmptyState');
-    const ghostEmptyState = $('ghostEmptyState');
-    const filterChips = document.querySelectorAll('.chip');
-    const viewBtns = document.querySelectorAll('.view-btn');
+    const realCountEl = $('realCount');
+    const ghostCountEl = $('ghostCount');
 
     function setStatus(msg, type = 'info') {
-      statusBox.style.display = 'block';
       statusBox.textContent = msg;
       statusBox.className = 'status ' + type;
+      statusBox.style.display = 'block';
       setTimeout(() => { statusBox.style.display = 'none'; }, 3000);
     }
 
-    // Init Logic
+    // Init
     async function initLiff() {
       try {
         await liff.init({ liffId: LIFF_ID });
@@ -132,11 +299,9 @@
       } catch (e) { console.error(e); }
     }
 
-    // Friend Logic
     async function refreshFriendsView() {
-      await loadFriends();
-      renderRealFriends();
-      renderGhostFriends();
+      await Promise.all([loadFriends(), loadGhostInvites()]);
+      renderAll();
     }
 
     async function loadFriends() {
@@ -144,161 +309,351 @@
         const res = await fetch('/api/friend/list/' + currentUserId);
         const data = await res.json();
         if (data.status === 'success') {
-          realFriendsList = data.friends.filter(f => f.type === 'friend');
-          ghostFriendsList = data.friends.filter(f => f.type === 'ghost');
+            friendsList = data.friends.filter(f => f.type === 'friend');
         }
       } catch (e) { console.error(e); }
     }
 
-    // Suggestions & Search Logic
-    searchIdInput.addEventListener('input', () => {
-      clearTimeout(suggestDebounceTimer);
-      const q = searchIdInput.value.trim();
-      if (q.length < 2) { suggestDropdown.classList.add('hidden'); return; }
-      suggestDebounceTimer = setTimeout(() => fetchSuggestions(q), 300);
-    });
-
-    async function fetchSuggestions(q) {
+    async function loadGhostInvites() {
       try {
-        const res = await fetch(`/api/ghost/suggest?q=${encodeURIComponent(q)}&currentUserId=${currentUserId}`);
+        const res = await fetch('/api/friend/ghost/' + currentUserId);
         const data = await res.json();
-        if (data.status === 'success' && data.suggestions.length > 0) renderSuggestions(data.suggestions);
-        else suggestDropdown.classList.add('hidden');
-      } catch (e) { suggestDropdown.classList.add('hidden'); }
+        if (data.status === 'success') ghostInvites = data.invites;
+      } catch (e) { console.error(e); }
     }
 
-    function renderSuggestions(suggestions) {
-      suggestDropdown.innerHTML = suggestions.map(s => {
-        const name = s.targetName || '未知玩家';
-        const isUser = s.type === 'user';
-        const typeTag = isUser ? '<span style="color:green">✓</span>' : '<span style="color:gray">👻</span>';
-        const subscribedTag = s.isSubscribed ? '<span style="color:orange">⭐</span>' : '';
-        return `<div class="suggest-item" data-type="${s.type}" data-name="${name}" data-userid="${s.userId||''}" data-subscribed="${s.isSubscribed||false}" onclick="handleSuggestionClick(this)">
-          <div class="suggest-name">${name} ${typeTag} ${subscribedTag}</div>
-          <div class="suggest-ids">ID: ${s.accountId || s.friendCode || '無'}</div>
-        </div>`;
-      }).join('');
-      suggestDropdown.classList.remove('hidden');
-    }
-
-    window.handleSuggestionClick = function(item) {
-       const type = item.dataset.type;
-       const userId = item.dataset.userid;
-       const isSubscribed = item.dataset.subscribed === 'true';
-       suggestDropdown.classList.add('hidden');
-       if (type === 'user') {
-         if (realFriendsList.some(f => f.userId === userId)) showAlertModal('已是好友', '🎉');
-         else showAddFriendModal(item.dataset.name, userId, '...');
-       } else if (type === 'ghost') {
-         if (isSubscribed) showAlertModal('已訂閱協尋', '⭐');
-         else showAddGhostModal(item.dataset.name, null, null);
-       }
-    };
-
-    searchBtn.addEventListener('click', async () => {
-      const idInput = searchIdInput.value.trim();
-      if (!idInput) { setStatus('請輸入 ID', 'error'); return; }
-      suggestDropdown.classList.add('hidden');
-      if (searchState === 'not_found') {
-        const tName = targetNameInput.value.trim();
-        if (!tName) { setStatus('請輸入暱稱', 'error'); return; }
-        showCreateGhostConfirmModal(tName, idInput);
+    // ========== 自動完成建議 (Autocomplete) ==========
+    
+    let debounceTimer;
+    inputQuery.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      clearTimeout(debounceTimer);
+      
+      if (val.length < 1) { 
+        querySuggestions.classList.remove('show');
         return;
       }
-      searchBtn.disabled = true; searchBtn.textContent = '搜尋中...';
-      try {
-        const res = await fetch('/api/friend/search?query=' + encodeURIComponent(idInput));
-        const data = await res.json();
-        if (data.status === 'found') {
-          foundUser = data.user;
-          showSearchResult(data.user);
-          searchState = 'initial';
-        } else {
-          searchState = 'not_found';
-          setStatus('查無紀錄，請輸入暱稱後新增協尋', 'info');
-          targetNameInput.classList.remove('hidden');
-          searchBtn.textContent = '確認新增協尋';
-        }
-      } catch (e) { setStatus('錯誤', 'error'); }
-      searchBtn.disabled = false;
+
+      debounceTimer = setTimeout(async () => {
+        try {
+          // 呼叫建議 API (搜尋 暱稱 與 ID)
+          const res = await fetch(`/api/ghost/suggest?q=${encodeURIComponent(val)}`);
+          const data = await res.json();
+          
+          if (data.status === 'success' && data.suggestions.length > 0) {
+            renderSuggestions(data.suggestions);
+          } else {
+            querySuggestions.classList.remove('show');
+          }
+        } catch (e) { console.error(e); }
+      }, 300);
     });
 
-    function showSearchResult(user) {
-      resultAvatar.innerHTML = user.avatarUrl ? `<img src="${user.avatarUrl}">` : '<span>🌱</span>';
-      resultName.textContent = user.gameName || user.displayName;
-      resultSub.textContent = roleLabels[user.role] || '玩家';
-      searchResult.classList.add('show');
+    function renderSuggestions(list) {
+      querySuggestions.innerHTML = '';
+      list.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        
+        const displayId = item.accountId || item.friendCode || '無ID';
+        const displayName = item.targetName || item.name || '未知';
+        
+        // 判斷類型 (這裡假設後端建議回傳的格式)
+        // 實際上 suggest API 主要是回傳 ghost 紀錄, 但我們也可以用來觸發加入
+        div.innerHTML = `
+          <div>
+            <div class="s-main">
+              ${displayName} 
+              <span class="s-tag tag-ghost">紀錄</span>
+            </div>
+            <div class="s-sub">ID: ${displayId}</div>
+          </div>
+          <div style="font-size:10px; color:#aaa;">點擊</div>
+        `;
+        
+        div.addEventListener('click', () => {
+          handleSuggestionClick(item);
+          querySuggestions.classList.remove('show');
+        });
+        querySuggestions.appendChild(div);
+      });
+      querySuggestions.classList.add('show');
     }
 
-    addFriendBtn.addEventListener('click', async () => {
-      if (!foundUser) return;
-      try {
-        const res = await fetch('/api/friend/add', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({currentUserId, targetUserId: foundUser.userId}) });
-        if ((await res.json()).status === 'success') { setStatus('已加好友', 'success'); refreshFriendsView(); }
-      } catch (e) {}
-    });
-
-    // Modals
-    function showAlertModal(msg, icon) { alert(icon + ' ' + msg); }
-    function showAddFriendModal(name, uid, aid) { if(confirm(`加 ${name} 為好友?`)) addRealFriend(uid); }
-    async function addRealFriend(targetId) {
-       await fetch('/api/friend/add', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({currentUserId, targetUserId: targetId}) });
-       refreshFriendsView();
-    }
-    function showAddGhostModal(name, fc, aid) { if(confirm(`加入協尋: ${name}?`)) addGhostFromSuggestion(name, fc, aid); }
-    function showCreateGhostConfirmModal(name, id) { if(confirm(`新增協尋: ${name}?`)) addGhostFromSuggestion(name, null, id); }
-    
-    async function addGhostFromSuggestion(name, fc, aid) {
-      await fetch('/api/friend/ghost', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({searcherId: currentUserId, targetName: name, accountId: aid}) });
-      refreshFriendsView();
-      resetSearch();
-    }
-
-    function resetSearch() {
-      searchIdInput.value = ''; targetNameInput.value = ''; targetNameInput.classList.add('hidden'); searchResult.classList.remove('show'); searchState = 'initial'; searchBtn.textContent = '搜尋 / 加入協尋';
-    }
-
-    // Render Logic
-    localFriendSearch.addEventListener('input', e => { localSearchQuery = e.target.value.toLowerCase(); renderRealFriends(); });
-    
-    function renderRealFriends() {
-      realFriendsContainer.innerHTML = '';
-      let filtered = realFriendsList.filter(f => currentFilter === 'all' || f.playStyle === currentFilter);
-      if (localSearchQuery) filtered = filtered.filter(f => (f.gameName||'').toLowerCase().includes(localSearchQuery));
-      if (filtered.length === 0) { realEmptyState.classList.remove('hidden'); return; }
-      realEmptyState.classList.add('hidden');
+    // 處理建議點擊 (各種情境判斷)
+    async function handleSuggestionClick(item) {
+      const targetAccId = item.accountId;
       
-      filtered.forEach(f => {
-        const el = document.createElement('div');
-        el.className = 'friend-card';
-        const avatar = f.avatarUrl ? `<img src="${f.avatarUrl}">` : '<span>🌱</span>';
-        if (currentView === 'grid') {
-          el.innerHTML = `<div class="ticket-badge green">3次</div><div class="friend-avatar">${avatar}</div><div class="friend-name">${f.gameName||f.displayName}</div>`;
-        } else {
-          el.innerHTML = `<div class="friend-avatar">${avatar}</div><div class="friend-info"><div class="friend-name">${f.gameName||f.displayName}</div></div>`;
-        }
-        realFriendsContainer.appendChild(el);
-      });
+      // 1. 檢查是否已經是互為好友
+      const isReal = friendsList.find(f => f.accountId === targetAccId);
+      if (isReal) {
+        setStatus(`「${isReal.displayName}」已經是你的好友了！`, 'info');
+        return;
+      }
+
+      // 2. 檢查是否已經加過幽靈
+      const isGhost = ghostInvites.find(g => g.accountId === targetAccId);
+      if (isGhost) {
+        setStatus(`已經加過這個幽靈好友了！`, 'info');
+        return;
+      }
+
+      // 3. 確認加入
+      if (confirm(`你要找的幽靈帳號是這個人嗎？\n\n暱稱: ${item.targetName}\nID: ${targetAccId}`)) {
+        await addGhost(item.targetName, null, targetAccId); // 自動加入
+      }
     }
 
-    function renderGhostFriends() {
-      ghostFriendsContainer.innerHTML = '';
-      if (ghostFriendsList.length === 0) { ghostEmptyState.classList.remove('hidden'); return; }
-      ghostEmptyState.classList.add('hidden');
-      ghostFriendsList.forEach(f => {
-        const el = document.createElement('div');
-        el.className = 'friend-card ghost';
-        el.innerHTML = `<div class="ghost-tag">協尋</div><div class="friend-avatar"><span>👻</span></div><div class="friend-name">${f.gameName||'未知'}</div><button class="delete-btn" onclick="deleteGhostInvite('${f.id}')">✕</button>`;
-        ghostFriendsContainer.appendChild(el);
-      });
+    // 點擊外部關閉建議
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-section')) {
+        querySuggestions.classList.remove('show');
+      }
+    });
+
+    // ========== 查詢 / 登錄 按鈕邏輯 ==========
+    
+    actionBtn.addEventListener('click', async () => {
+      if (isRegisterMode) {
+        // --- 登錄模式 ---
+        const rId = regId.value.trim();
+        const rName = regName.value.trim();
+        if (!rId) { setStatus('請輸入遊戲帳號 ID', 'error'); return; }
+        if (!rName) { setStatus('請輸入玩家暱稱', 'error'); return; }
+        
+        await addGhost(rName, null, rId);
+        toggleRegisterMode(false);
+        
+      } else {
+        // --- 搜尋模式 ---
+        const query = inputQuery.value.trim();
+        if (!query) { setStatus('請輸入查詢內容', 'error'); return; }
+
+        actionBtn.disabled = true;
+        actionBtn.textContent = '查詢中...';
+
+        try {
+          // 1. 先搜真實用戶 (API 需支援 ID 或 代碼)
+          const searchRes = await fetch('/api/friend/search?query=' + encodeURIComponent(query));
+          const searchData = await searchRes.json();
+
+          if (searchData.status === 'found') {
+             const user = searchData.user;
+             // 檢查是否已是好友
+             if (friendsList.find(f => f.userId === user.userId)) {
+               setStatus('你們已經是好友了！', 'info');
+             } else {
+               if(confirm(`找到已註冊玩家「${user.displayName}」！\n是否確認是他並發送好友邀請？`)) {
+                 await addRealFriend(user.userId);
+               }
+             }
+          } else {
+            // 2. 沒找到 -> 嘗試搜幽靈建議 (或是直接視為沒找到)
+            // 這裡直接視為沒找到，詢問是否新增
+            if(confirm(`查無此用戶「${query}」。\n確認要新增該筆協尋嗎？`)) {
+              toggleRegisterMode(true, query);
+            }
+          }
+        } catch (e) {
+          console.error(e);
+          setStatus('發生錯誤', 'error');
+        }
+        
+        actionBtn.disabled = false;
+        actionBtn.textContent = isRegisterMode ? '確認登錄' : '查詢 / 加入';
+      }
+    });
+
+    // 切換登錄模式
+    function toggleRegisterMode(show, initialQuery = '') {
+      isRegisterMode = show;
+      if (show) {
+        searchModeDiv.style.display = 'none';
+        registerModeDiv.classList.add('show');
+        actionBtn.textContent = '確認登錄';
+        
+        // 自動帶入可能是 ID 或 暱稱 的值
+        // 簡單判斷：如果是全英文數字且較長，可能是 ID
+        const isLikeId = /^[a-zA-Z0-9]+$/.test(initialQuery) && initialQuery.length > 5;
+        if (isLikeId) {
+          regId.value = initialQuery;
+          regName.focus();
+        } else {
+          regName.value = initialQuery;
+          regId.focus();
+        }
+      } else {
+        searchModeDiv.style.display = 'block';
+        registerModeDiv.classList.remove('show');
+        actionBtn.textContent = '查詢 / 加入';
+        inputQuery.value = '';
+        regId.value = '';
+        regName.value = '';
+      }
     }
     
-    window.deleteGhostInvite = async (id) => {
-      if(confirm('刪除?')) { await fetch('/api/friend/ghost/'+id, { method: 'DELETE', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({searcherId: currentUserId})}); refreshFriendsView(); }
-    };
+    cancelRegBtn.addEventListener('click', () => toggleRegisterMode(false));
 
-    filterChips.forEach(c => c.addEventListener('click', () => { filterChips.forEach(i=>i.classList.remove('active')); c.classList.add('active'); currentFilter = c.dataset.filter; renderRealFriends(); }));
-    viewBtns.forEach(b => b.addEventListener('click', () => { viewBtns.forEach(i=>i.classList.remove('active')); b.classList.add('active'); currentView = b.dataset.view; realFriendsContainer.className = 'friends-container '+currentView+'-mode'; ghostFriendsContainer.className = 'friends-container '+currentView+'-mode'; renderRealFriends(); renderGhostFriends(); }));
+    // API: 加入幽靈
+    async function addGhost(name, code, accId) {
+      try {
+        const payload = {
+          searcherId: currentUserId,
+          targetId: name,
+          friendCode: code,
+          accountId: accId
+        };
+        const res = await fetch('/api/friend/ghost', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        
+        if (data.status === 'success' || data.status === 'exists') {
+           setStatus(data.message.includes('exists') ? '已經加過這個幽靈好友了' : '✅ 已加入協尋名單！', 'success');
+           refreshFriendsView();
+        } else {
+           setStatus('登錄失敗: ' + data.message, 'error');
+        }
+      } catch(e) { console.error(e); }
+    }
+
+    // API: 加入真實好友
+    async function addRealFriend(targetId) {
+      const res = await fetch('/api/friend/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentUserId, targetUserId: targetId })
+      });
+      const data = await res.json();
+      setStatus(data.message, data.status === 'success' ? 'success' : 'error');
+      if(data.status === 'success') refreshFriendsView();
+    }
+
+    // ========== 渲染與過濾邏輯 ==========
+    
+    localFilterInput.addEventListener('input', (e) => {
+      localFilterText = e.target.value.toLowerCase();
+      renderAll();
+    });
+
+    function renderAll() {
+      // 1. 真實好友
+      const filteredReal = friendsList.filter(f => matchLocalFilter(f));
+      renderList(filteredReal, realFriendsContainer, false);
+      realCountEl.textContent = filteredReal.length;
+      $('realEmpty').classList.toggle('hidden', filteredReal.length > 0);
+
+      // 2. 幽靈好友
+      const filteredGhost = ghostInvites.filter(g => matchLocalFilter(g));
+      renderList(filteredGhost, ghostFriendsContainer, true);
+      ghostCountEl.textContent = filteredGhost.length;
+      $('ghostEmpty').classList.toggle('hidden', filteredGhost.length > 0);
+    }
+
+    function matchLocalFilter(item) {
+      // 通用欄位檢查
+      const name = item.displayName || item.gameName || item.targetId || item.targetName || '';
+      const id = item.accountId || item.friendCode || '';
+      const filter = localFilterText;
+      
+      const matchText = !filter || name.toLowerCase().includes(filter) || id.toLowerCase().includes(filter);
+      const matchType = currentFilter === 'all' || item.playStyle === currentFilter;
+      
+      // 幽靈沒有 playStyle，所以只看文字過濾 (或者你可以預設幽靈不過濾 style)
+      // 這裡簡單處理：如果是幽靈，忽略 style filter (因為它們通常沒 style)
+      if (item.type !== 'friend') return matchText;
+      
+      return matchText && matchType;
+    }
+
+    function renderList(list, container, isGhost) {
+      container.innerHTML = '';
+      container.className = 'friends-container ' + currentView + '-mode';
+
+      list.forEach(f => {
+        const el = document.createElement('div');
+        el.className = 'friend-card' + (isGhost ? ' ghost' : '');
+
+        const tc = f.ticketConfig || { mode: 'free', count: 3 };
+        const tickets = tc.mode === 'free' ? 3 : tc.count;
+        const ticketClass = tickets >= 3 ? 'green' : tickets > 0 ? 'yellow' : 'gray';
+    
+        const avatarSrc = f.avatarUrl ? `<img src="${f.avatarUrl}">` : '<span>🌱</span>';
+        
+        // 欄位對應
+        const displayName = isGhost ? (f.targetId || f.targetName) : (f.gameName || f.displayName);
+        const displayId = f.accountId || f.friendCode || '無ID';
+        const searchCount = f.searchCount || 1;
+
+        if (currentView === 'grid') {
+            el.innerHTML = `
+              ${isGhost ? `<div class="ghost-tag">協尋中</div>` : `<div class="ticket-badge ${ticketClass}">${tickets}次</div>`}
+              <div class="friend-avatar">${avatarSrc}</div>
+              <div class="friend-name">${displayName}</div>
+              
+              ${!isGhost ? `
+                <div class="friend-id">${displayId}</div>
+                <div class="friend-badges">
+                  <span class="badge role-${f.role || 'guest'}">${roleLabels[f.role] || '玩家'}</span>
+                  <span class="badge style-${f.playStyle || 'casual'}">${playStyleLabels[f.playStyle] || '佛系'}</span>
+                </div>
+              ` : `
+                <div class="friend-detail" style="color:#D32F2F; font-size:10px; text-align:center;">等待加入...</div>
+                <div class="friend-id" style="margin-top:2px;">ID: ${displayId}</div>
+                <div class="search-count-text">曾有 ${searchCount} 個用戶嘗試查詢過此玩家</div>
+                <button class="delete-btn" onclick="deleteGhostInvite('${f.id}')">✕ 刪除</button>
+              `}
+            `;
+        } else {
+            // List View (保持簡潔)
+            el.innerHTML = `
+              <div class="friend-avatar">${avatarSrc}</div>
+              <div class="friend-info">
+                <div class="friend-name">${displayName} ${isGhost ? '(協尋)' : ''}</div>
+                <div class="friend-sub" style="font-family:monospace;">${displayId}</div>
+                ${isGhost ? `<div style="font-size:10px;color:#FF9800;">🔥 ${searchCount} 人找過</div>` : ''}
+              </div>
+              <div class="friend-right">
+                ${!isGhost ? `<div class="ticket-count ${ticketClass}">${tickets}</div>` : ''}
+                ${isGhost ? `<button style="color:red;border:none;background:none;font-weight:bold;" onclick="deleteGhostInvite('${f.id}')">✕</button>` : ''}
+              </div>
+            `;
+        }
+        container.appendChild(el);
+      });
+    }
+
+    // Toggle Filters & Views
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilter = chip.dataset.filter;
+        renderAll();
+      });
+    });
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = btn.dataset.view;
+        renderAll();
+      });
+    });
+
+    window.deleteGhostInvite = async function(ghostId) {
+      if(!confirm('確定要從你的協尋名單中移除嗎？')) return;
+      try {
+        await fetch('/api/friend/ghost/' + ghostId, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ searcherId: currentUserId })
+        });
+        refreshFriendsView();
+      } catch (e) { console.error(e); }
+    };
 
     initLiff();
   </script>
