@@ -163,7 +163,7 @@ router.get('/ghost/suggest', async (req, res) => {
       .limit(5)
       .get();
 
-    const [uIdSnap, uGamesnap] = await Promise.all([
+    const [uIdSnap, uGameNameSnap] = await Promise.all([
       usersById, usersByGameName
     ]);
 

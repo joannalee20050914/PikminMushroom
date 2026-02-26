@@ -251,6 +251,8 @@ function setupAutocomplete(inputEl, suggestListEl, fillType) {
       try {
         const res = await fetch(`/api/ghost/suggest?q=${encodeURIComponent(val)}`);
         const data = await res.json();
+
+        console.log('收到建議資料:', data);
         
         if (data.status === 'success' && data.suggestions.length > 0) {
           renderSuggestions(data.suggestions, inputEl, suggestListEl, fillType);
