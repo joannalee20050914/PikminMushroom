@@ -13,7 +13,27 @@ router.get('/user/profile/:userId', async (req, res) => {
     const doc = await db.collection('users').doc(userId).get();
     
     if (doc.exists) {
+      let userData = doc.data();
+      
+      // 取得今天的台北日期字串
+      const todayStr = new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
+
+      // 👉 核心懶漢檢查：有開啟自動更新 (預設為 true)，且資料庫日期不是今天
+      if (userData.autoRefresh !== false && userData.lastRefreshDate !== todayStr) {
+        console.log(`🔄 [系統] 觸發午夜刷新: 玩家 ${userId} 的次數已重置為 3`); 
+        
+        userData.ticketCount = 3;             // 攔截並修改要傳給前端的資料
+        userData.lastRefreshDate = todayStr;  // 更新日期
+
+        // 同步寫回 Firebase，確保資料庫狀態一致
+        await db.collection('users').doc(userId).set({
+          ticketCount: 3,
+          lastRefreshDate: todayStr
+        }, { merge: true });
+      }
+
       res.json({ status: 'success', user: doc.data() });
+
     } else {
       res.json({ status: 'not_found', user: null });
     }
@@ -62,17 +82,21 @@ router.post('/upload', async (req, res) => {
 // POST: 獨立更新打菇次數 (自動儲存用)
 router.post('/user/ticket', async (req, res) => {
   try {
-    const { userId, ticketCount } = req.body;
+    const { userId, ticketCount, autoRefresh } = req.body;
     
     // 檢查參數是否都有正確傳入
     if (!userId || typeof ticketCount !== 'number') {
       return res.status(400).json({ status: 'error', message: '參數錯誤或缺少' });
     }
+    // 取得今天的台北日期字串，例如 "2026/02/26"
+    const todayStr = new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
+
 
     // 這裡繼續使用 set 搭配 merge: true
     // 這樣即使這是一個全新註冊、還沒按過任何儲存按鈕的帳號，也不會因為找不到文件而報錯
     await db.collection('users').doc(userId).set({
       ticketCount: ticketCount,
+      autoRefresh: autoRefresh !== undefined ? autoRefresh : true,
       updatedAt: new Date()
     }, { merge: true });
 

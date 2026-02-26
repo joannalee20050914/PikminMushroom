@@ -51,6 +51,12 @@
     <button type="button" id="btn-minus-ticket" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">➖</button>
     <span id="ticket-display" style="font-weight: bold; min-width: 30px; text-align: center;">3</span>
     <button type="button" id="btn-plus-ticket" style="background: none; border: none; cursor: pointer; font-size: 1.5rem;">➕</button>
+    <div style="margin-top: 10px; font-size: 0.9rem; color: #555;">
+      <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+        <input type="checkbox" id="toggle-auto-refresh" checked style="width: 16px; height: 16px;">
+        <span>每天 00:00 自動恢復為 3 次</span>
+      </label>
+    </div>
   </div>
 </div>
   
@@ -83,7 +89,9 @@
     const ticketDisplay = document.getElementById('ticket-display');
     const btnMinus = document.getElementById('btn-minus-ticket');
     const btnPlus = document.getElementById('btn-plus-ticket');
-
+    //const toggleAutoRefresh = document.getElementById('toggle-auto-refresh');
+  
+   
     function setStatus(msg, type = 'info') { profileStatus.textContent = msg; profileStatus.className = 'status ' + type; }
 
     function setViewMode() {
@@ -152,12 +160,14 @@
       saveBtn.disabled = false;
     });
     
+     
+
 
     // Init Logic
     async function initLiff() {
       try {
         await liff.init({ liffId: LIFF_ID });
-        if (!liff.isLoggedIn()) { liff.login(); return; }
+        if (!liff.isLoggedIn()) { liff.login(); return;         }
         const profile = await liff.getProfile();
         currentUserId = profile.userId;
         currentDisplayName = profile.displayName;
@@ -178,9 +188,29 @@
           if (u.displayName) displayNameEl.textContent = u.displayName;
           if (u.gameName) gameNameInput.value = u.gameName;
           if (u.accountId) accountIdInput.value = u.accountId;
-          if (data.status === 'success' && data.user) {const u = data.user;  localStorage.setItem('pikmin_userId', u.userId); }
-          
+          //if (data.status === 'success' && data.user) {const u = data.user;  localStorage.setItem('pikmin_userId', u.userId); }
+     
           setStatus('資料載入完成', 'success');
+
+    // 1. 將打菇次數填回畫面 (若無資料則預設為 3)
+      // 注意：確保 currentTicketCount 是全域變數，這樣加減按鈕才讀得到
+      currentTicketCount = u.ticketCount !== undefined ? u.ticketCount : 3;
+      const ticketDisplay = document.getElementById('ticket-display');
+      if (ticketDisplay) {
+        ticketDisplay.innerText = currentTicketCount;
+      }
+
+      // 2. 將自動重置開關的狀態填回畫面 (若無資料則預設打勾)
+      const toggleAutoRefresh = document.getElementById('toggle-auto-refresh');
+      if (toggleAutoRefresh) {
+        toggleAutoRefresh.addEventListener('change', () => {
+          autoSaveTicketCount(currentTicketCount); // 觸發自動儲存
+        });
+      } else {
+        console.warn('畫面上找不到 toggle-auto-refresh 開關'); // 方便你除錯的提示
+      }
+    
+
         } else { setStatus('請設定您的個人資料', 'info'); }
       } catch (error) { console.error('Load profile error:', error); setStatus('載入失敗', 'error'); } finally { setViewMode(); }
     }
@@ -196,6 +226,7 @@
           ticketCount: newCount 
         })
       });
+          
       const data = await res.json();
       if (data.status !== 'success') {
         console.error('次數儲存失敗:', data.message);
