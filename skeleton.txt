@@ -4,7 +4,7 @@ views/profile.ejs:  <div class="card view-mode" id="profileCard">
 views/profile.ejs:      <div class="avatar-box" id="avatarBox">
 views/profile.ejs:        <span class="placeholder" id="avatarPlaceholder">🌱</span>
 views/profile.ejs:        <img id="avatarImg" class="hidden" alt="頭像">
-views/profile.ejs:      <input type="file" id="fileInput" accept="image/*" hidden>
+viㄕews/profile.ejs:      <input type="file" id="fileInput" accept="image/*" hidden>
 views/profile.ejs:        <div class="name" id="displayName">載入中...</div>
 views/profile.ejs:        <div class="sub" id="lineId"></div>
 views/profile.ejs:      <input type="text" class="form-input" id="gameName" placeholder="尚未設定" disabled>
